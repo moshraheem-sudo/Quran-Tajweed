@@ -1,0 +1,542 @@
+[
+  {
+    "hizb": 1,
+    "hizbQuarter": 1,
+    "surah": 1,
+    "ayah": 1,
+    "page": 1,
+    "juz": 1,
+    "surahName": "سُورَةُ ٱلْفَاتِحَةِ"
+  },
+  {
+    "hizb": 2,
+    "hizbQuarter": 5,
+    "surah": 2,
+    "ayah": 75,
+    "page": 11,
+    "juz": 1,
+    "surahName": "سُورَةُ البَقَرَةِ"
+  },
+  {
+    "hizb": 3,
+    "hizbQuarter": 9,
+    "surah": 2,
+    "ayah": 142,
+    "page": 22,
+    "juz": 2,
+    "surahName": "سُورَةُ البَقَرَةِ"
+  },
+  {
+    "hizb": 4,
+    "hizbQuarter": 13,
+    "surah": 2,
+    "ayah": 203,
+    "page": 32,
+    "juz": 2,
+    "surahName": "سُورَةُ البَقَرَةِ"
+  },
+  {
+    "hizb": 5,
+    "hizbQuarter": 17,
+    "surah": 2,
+    "ayah": 253,
+    "page": 42,
+    "juz": 3,
+    "surahName": "سُورَةُ البَقَرَةِ"
+  },
+  {
+    "hizb": 6,
+    "hizbQuarter": 21,
+    "surah": 3,
+    "ayah": 15,
+    "page": 51,
+    "juz": 3,
+    "surahName": "سُورَةُ آلِ عِمۡرَانَ"
+  },
+  {
+    "hizb": 7,
+    "hizbQuarter": 25,
+    "surah": 3,
+    "ayah": 93,
+    "page": 62,
+    "juz": 4,
+    "surahName": "سُورَةُ آلِ عِمۡرَانَ"
+  },
+  {
+    "hizb": 8,
+    "hizbQuarter": 29,
+    "surah": 3,
+    "ayah": 171,
+    "page": 72,
+    "juz": 4,
+    "surahName": "سُورَةُ آلِ عِمۡرَانَ"
+  },
+  {
+    "hizb": 9,
+    "hizbQuarter": 33,
+    "surah": 4,
+    "ayah": 24,
+    "page": 82,
+    "juz": 5,
+    "surahName": "سُورَةُ النِّسَاءِ"
+  },
+  {
+    "hizb": 10,
+    "hizbQuarter": 37,
+    "surah": 4,
+    "ayah": 88,
+    "page": 92,
+    "juz": 5,
+    "surahName": "سُورَةُ النِّسَاءِ"
+  },
+  {
+    "hizb": 11,
+    "hizbQuarter": 41,
+    "surah": 4,
+    "ayah": 148,
+    "page": 102,
+    "juz": 6,
+    "surahName": "سُورَةُ النِّسَاءِ"
+  },
+  {
+    "hizb": 12,
+    "hizbQuarter": 45,
+    "surah": 5,
+    "ayah": 27,
+    "page": 112,
+    "juz": 6,
+    "surahName": "سُورَةُ المَائـِدَةِ"
+  },
+  {
+    "hizb": 13,
+    "hizbQuarter": 49,
+    "surah": 5,
+    "ayah": 82,
+    "page": 121,
+    "juz": 7,
+    "surahName": "سُورَةُ المَائـِدَةِ"
+  },
+  {
+    "hizb": 14,
+    "hizbQuarter": 53,
+    "surah": 6,
+    "ayah": 36,
+    "page": 132,
+    "juz": 7,
+    "surahName": "سُورَةُ الأَنۡعَامِ"
+  },
+  {
+    "hizb": 15,
+    "hizbQuarter": 57,
+    "surah": 6,
+    "ayah": 111,
+    "page": 142,
+    "juz": 8,
+    "surahName": "سُورَةُ الأَنۡعَامِ"
+  },
+  {
+    "hizb": 16,
+    "hizbQuarter": 61,
+    "surah": 7,
+    "ayah": 1,
+    "page": 151,
+    "juz": 8,
+    "surahName": "سُورَةُ الأَعۡرَافِ"
+  },
+  {
+    "hizb": 17,
+    "hizbQuarter": 65,
+    "surah": 7,
+    "ayah": 88,
+    "page": 162,
+    "juz": 9,
+    "surahName": "سُورَةُ الأَعۡرَافِ"
+  },
+  {
+    "hizb": 18,
+    "hizbQuarter": 69,
+    "surah": 7,
+    "ayah": 171,
+    "page": 173,
+    "juz": 9,
+    "surahName": "سُورَةُ الأَعۡرَافِ"
+  },
+  {
+    "hizb": 19,
+    "hizbQuarter": 73,
+    "surah": 8,
+    "ayah": 41,
+    "page": 182,
+    "juz": 10,
+    "surahName": "سُورَةُ الأَنفَالِ"
+  },
+  {
+    "hizb": 20,
+    "hizbQuarter": 77,
+    "surah": 9,
+    "ayah": 34,
+    "page": 192,
+    "juz": 10,
+    "surahName": "سُورَةُ التَّوۡبَةِ"
+  },
+  {
+    "hizb": 21,
+    "hizbQuarter": 81,
+    "surah": 9,
+    "ayah": 93,
+    "page": 201,
+    "juz": 11,
+    "surahName": "سُورَةُ التَّوۡبَةِ"
+  },
+  {
+    "hizb": 22,
+    "hizbQuarter": 85,
+    "surah": 10,
+    "ayah": 26,
+    "page": 212,
+    "juz": 11,
+    "surahName": "سُورَةُ يُونُسَ"
+  },
+  {
+    "hizb": 23,
+    "hizbQuarter": 89,
+    "surah": 11,
+    "ayah": 6,
+    "page": 222,
+    "juz": 12,
+    "surahName": "سُورَةُ هُودٍ"
+  },
+  {
+    "hizb": 24,
+    "hizbQuarter": 93,
+    "surah": 11,
+    "ayah": 84,
+    "page": 231,
+    "juz": 12,
+    "surahName": "سُورَةُ هُودٍ"
+  },
+  {
+    "hizb": 25,
+    "hizbQuarter": 97,
+    "surah": 12,
+    "ayah": 53,
+    "page": 242,
+    "juz": 13,
+    "surahName": "سُورَةُ يُوسُفَ"
+  },
+  {
+    "hizb": 26,
+    "hizbQuarter": 101,
+    "surah": 13,
+    "ayah": 19,
+    "page": 252,
+    "juz": 13,
+    "surahName": "سُورَةُ الرَّعۡدِ"
+  },
+  {
+    "hizb": 27,
+    "hizbQuarter": 105,
+    "surah": 15,
+    "ayah": 1,
+    "page": 262,
+    "juz": 14,
+    "surahName": "سُورَةُ الحِجۡرِ"
+  },
+  {
+    "hizb": 28,
+    "hizbQuarter": 109,
+    "surah": 16,
+    "ayah": 51,
+    "page": 272,
+    "juz": 14,
+    "surahName": "سُورَةُ النَّحۡلِ"
+  },
+  {
+    "hizb": 29,
+    "hizbQuarter": 113,
+    "surah": 17,
+    "ayah": 1,
+    "page": 282,
+    "juz": 15,
+    "surahName": "سُورَةُ الإِسۡرَاءِ"
+  },
+  {
+    "hizb": 30,
+    "hizbQuarter": 117,
+    "surah": 17,
+    "ayah": 99,
+    "page": 292,
+    "juz": 15,
+    "surahName": "سُورَةُ الإِسۡرَاءِ"
+  },
+  {
+    "hizb": 31,
+    "hizbQuarter": 121,
+    "surah": 18,
+    "ayah": 75,
+    "page": 302,
+    "juz": 16,
+    "surahName": "سُورَةُ الكَهۡفِ"
+  },
+  {
+    "hizb": 32,
+    "hizbQuarter": 125,
+    "surah": 20,
+    "ayah": 1,
+    "page": 312,
+    "juz": 16,
+    "surahName": "سُورَةُ طه"
+  },
+  {
+    "hizb": 33,
+    "hizbQuarter": 129,
+    "surah": 21,
+    "ayah": 1,
+    "page": 322,
+    "juz": 17,
+    "surahName": "سُورَةُ الأَنبِيَاءِ"
+  },
+  {
+    "hizb": 34,
+    "hizbQuarter": 133,
+    "surah": 22,
+    "ayah": 1,
+    "page": 332,
+    "juz": 17,
+    "surahName": "سُورَةُ الحَجِّ"
+  },
+  {
+    "hizb": 35,
+    "hizbQuarter": 137,
+    "surah": 23,
+    "ayah": 1,
+    "page": 342,
+    "juz": 18,
+    "surahName": "سُورَةُ المُؤۡمِنُونَ"
+  },
+  {
+    "hizb": 36,
+    "hizbQuarter": 141,
+    "surah": 24,
+    "ayah": 21,
+    "page": 352,
+    "juz": 18,
+    "surahName": "سُورَةُ النُّورِ"
+  },
+  {
+    "hizb": 37,
+    "hizbQuarter": 145,
+    "surah": 25,
+    "ayah": 21,
+    "page": 362,
+    "juz": 19,
+    "surahName": "سُورَةُ الفُرۡقَانِ"
+  },
+  {
+    "hizb": 38,
+    "hizbQuarter": 149,
+    "surah": 26,
+    "ayah": 111,
+    "page": 371,
+    "juz": 19,
+    "surahName": "سُورَةُ الشُّعَرَاءِ"
+  },
+  {
+    "hizb": 39,
+    "hizbQuarter": 153,
+    "surah": 27,
+    "ayah": 56,
+    "page": 382,
+    "juz": 20,
+    "surahName": "سُورَةُ النَّمۡلِ"
+  },
+  {
+    "hizb": 40,
+    "hizbQuarter": 157,
+    "surah": 28,
+    "ayah": 51,
+    "page": 392,
+    "juz": 20,
+    "surahName": "سُورَةُ القَصَصِ"
+  },
+  {
+    "hizb": 41,
+    "hizbQuarter": 161,
+    "surah": 29,
+    "ayah": 46,
+    "page": 402,
+    "juz": 21,
+    "surahName": "سُورَةُ العَنكَبُوتِ"
+  },
+  {
+    "hizb": 42,
+    "hizbQuarter": 165,
+    "surah": 31,
+    "ayah": 22,
+    "page": 413,
+    "juz": 21,
+    "surahName": "سُورَةُ لُقۡمَانَ"
+  },
+  {
+    "hizb": 43,
+    "hizbQuarter": 169,
+    "surah": 33,
+    "ayah": 31,
+    "page": 422,
+    "juz": 22,
+    "surahName": "سُورَةُ الأَحۡزَابِ"
+  },
+  {
+    "hizb": 44,
+    "hizbQuarter": 173,
+    "surah": 34,
+    "ayah": 24,
+    "page": 431,
+    "juz": 22,
+    "surahName": "سُورَةُ سَبَإٍ"
+  },
+  {
+    "hizb": 45,
+    "hizbQuarter": 177,
+    "surah": 36,
+    "ayah": 28,
+    "page": 442,
+    "juz": 23,
+    "surahName": "سُورَةُ يسٓ"
+  },
+  {
+    "hizb": 46,
+    "hizbQuarter": 181,
+    "surah": 37,
+    "ayah": 145,
+    "page": 451,
+    "juz": 23,
+    "surahName": "سُورَةُ الصَّافَّاتِ"
+  },
+  {
+    "hizb": 47,
+    "hizbQuarter": 185,
+    "surah": 39,
+    "ayah": 32,
+    "page": 462,
+    "juz": 24,
+    "surahName": "سُورَةُ الزُّمَرِ"
+  },
+  {
+    "hizb": 48,
+    "hizbQuarter": 189,
+    "surah": 40,
+    "ayah": 41,
+    "page": 472,
+    "juz": 24,
+    "surahName": "سُورَةُ غَافِرٍ"
+  },
+  {
+    "hizb": 49,
+    "hizbQuarter": 193,
+    "surah": 41,
+    "ayah": 47,
+    "page": 482,
+    "juz": 25,
+    "surahName": "سُورَةُ فُصِّلَتۡ"
+  },
+  {
+    "hizb": 50,
+    "hizbQuarter": 197,
+    "surah": 43,
+    "ayah": 24,
+    "page": 491,
+    "juz": 25,
+    "surahName": "سُورَةُ الزُّخۡرُفِ"
+  },
+  {
+    "hizb": 51,
+    "hizbQuarter": 201,
+    "surah": 46,
+    "ayah": 1,
+    "page": 502,
+    "juz": 26,
+    "surahName": "سُورَةُ الأَحۡقَافِ"
+  },
+  {
+    "hizb": 52,
+    "hizbQuarter": 205,
+    "surah": 48,
+    "ayah": 18,
+    "page": 513,
+    "juz": 26,
+    "surahName": "سُورَةُ الفَتۡحِ"
+  },
+  {
+    "hizb": 53,
+    "hizbQuarter": 209,
+    "surah": 51,
+    "ayah": 31,
+    "page": 522,
+    "juz": 27,
+    "surahName": "سُورَةُ الذَّارِيَاتِ"
+  },
+  {
+    "hizb": 54,
+    "hizbQuarter": 213,
+    "surah": 55,
+    "ayah": 1,
+    "page": 531,
+    "juz": 27,
+    "surahName": "سُورَةُ الرَّحۡمَٰن"
+  },
+  {
+    "hizb": 55,
+    "hizbQuarter": 217,
+    "surah": 58,
+    "ayah": 1,
+    "page": 542,
+    "juz": 28,
+    "surahName": "سُورَةُ المُجَادلَةِ"
+  },
+  {
+    "hizb": 56,
+    "hizbQuarter": 221,
+    "surah": 62,
+    "ayah": 1,
+    "page": 553,
+    "juz": 28,
+    "surahName": "سُورَةُ الجُمُعَةِ"
+  },
+  {
+    "hizb": 57,
+    "hizbQuarter": 225,
+    "surah": 67,
+    "ayah": 1,
+    "page": 562,
+    "juz": 29,
+    "surahName": "سُورَةُ المُلۡكِ"
+  },
+  {
+    "hizb": 58,
+    "hizbQuarter": 229,
+    "surah": 72,
+    "ayah": 1,
+    "page": 572,
+    "juz": 29,
+    "surahName": "سُورَةُ الجِنِّ"
+  },
+  {
+    "hizb": 59,
+    "hizbQuarter": 233,
+    "surah": 78,
+    "ayah": 1,
+    "page": 582,
+    "juz": 30,
+    "surahName": "سُورَةُ النَّبَإِ"
+  },
+  {
+    "hizb": 60,
+    "hizbQuarter": 237,
+    "surah": 87,
+    "ayah": 1,
+    "page": 591,
+    "juz": 30,
+    "surahName": "سُورَةُ الأَعۡلَىٰ"
+  }
+]

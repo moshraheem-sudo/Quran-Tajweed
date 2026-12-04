@@ -1,0 +1,6 @@
+{
+  "name": "صوت القرءان",
+  "description": "صوت القرءان — الإصدار ٣.٦٠.٠: المصحف الشريف بألوان أحكام التجويد ومكتبة القراء والختمة القرآنية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

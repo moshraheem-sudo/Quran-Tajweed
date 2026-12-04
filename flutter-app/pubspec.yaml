@@ -1,0 +1,48 @@
+name: tajweed_quran
+description: "صوت القرءان — الإصدار ٣.٦٠.٠: المصحف الشريف بألوان أحكام التجويد ومكتبة القراء والختمة القرآنية."
+publish_to: "none"
+version: 3.60.0+36000
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  just_audio: ^0.9.40
+  audio_session: ^0.1.21
+  shared_preferences: ^2.3.2
+  path_provider: ^2.1.4
+  http: ^1.2.2
+  share_plus: ^10.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon.png
+    - assets/images/
+    - assets/quran/
+    - assets/fonts/qcf4/
+  fonts:
+    - family: KFGQPCUthmanicHafs
+      fonts:
+        - asset: assets/fonts/kfgqpc_uthmanic_hafs.ttf
+    - family: QcfSurahNames
+      fonts:
+        - asset: assets/fonts/qcf_surah_names.ttf
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri.ttf
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo.ttf
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/tajawal.ttf

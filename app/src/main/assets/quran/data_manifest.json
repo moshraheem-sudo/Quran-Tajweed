@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-11-28T03:55:32.444406+00:00",
+  "quranSource": {
+    "name": "Al-Quran Cloud — quran-tajweed (Tanzil Uthmani Hafs + Dar Al-Ma'rifah Tajweed annotations)",
+    "url": "https://api.alquran.cloud/v1/quran/quran-tajweed",
+    "riwayah": "Hafs 'an 'Asim (رواية حفص عن عاصم)",
+    "mushafLayout": "Madinah Mushaf 604 Pages (مصحف المدينة المنورة)",
+    "offsetEncoding": "UTF-16 code units (aligned with Kotlin/JVM String & Dart String)",
+    "license": "Open Quranic data (Tanzil / Al-Quran Cloud public API) — requires scholarly human review before store publication"
+  },
+  "audioSource": {
+    "name": "EveryAyah.com Public Recitations",
+    "url": "https://everyayah.com/",
+    "license": "Free non-commercial / open Islamic audio distribution (verify reciter permissions for commercial release)"
+  },
+  "verification": {
+    "surahCount": 114,
+    "ayahCount": 6236,
+    "pageCount": 604,
+    "juzCount": 30,
+    "hizbCount": 60,
+    "tajweedRuleCount": 18,
+    "totalTajweedAnnotations": 59878,
+    "outOfBoundsSpans": 0,
+    "unparsedBrackets": 0
+  },
+  "files": {
+    "surahs.json": {
+      "sha256": "a531a6b61a8fffc9f64ef985e342b8a8266ffc170a7d5029bc05841acd32aa4d",
+      "bytes": 31205
+    },
+    "quran_data.json": {
+      "sha256": "f6a72eb3792251f89ca2324dfdec6a892e25ebe840a3cc608072f002a03d4700",
+      "bytes": 2555446
+    },
+    "juz.json": {
+      "sha256": "cb51eeba524d0472c5ce5807ac10adfa6913ed94a8642951a4e32972b57a3ee5",
+      "bytes": 3843
+    },
+    "hizb.json": {
+      "sha256": "06a229e7f4c17b0627f8bfefb4e2132f0a51c4caffe7b057738959510cb209e3",
+      "bytes": 10014
+    },
+    "tajweed_rules.json": {
+      "sha256": "4d51c2bbcf94faeab22cc05abeeed3164b7da7b86b671b1118b7db283dba7347",
+      "bytes": 16973
+    },
+    "reciters.json": {
+      "sha256": "37b4ca9f8bd1e7cb56c5f0087667b3a74d55b2bbb9bd3e8882e00d02923fbdbc",
+      "bytes": 6493
+    },
+    "design_tokens.json": {
+      "sha256": "2f759f655a8710f377ea3a542bc6bb684378bc923b327df4f334207f5fa4e8bd",
+      "bytes": 916
+    },
+    "mushaf_layout_604.json": {
+      "sha256": "2e298e223d84363e5a691b5f6dbfd2bd76ef1df288521becb100bcc011207623",
+      "bytes": 7083764
+    }
+  },
+  "mushafLayoutV4": {
+    "source": "Quran.com API v4 / QUL Layout 19 (QCF V4 Tajweed COLRv0/CPAL)",
+    "pages": 604,
+    "totalWords": 77429,
+    "totalAyahEndGlyphs": 6236,
+    "prebundledQcfPages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      50,
+      100,
+      200,
+      300,
+      400,
+      500,
+      602,
+      603,
+      604
+    ],
+    "page3Lines": 15,
+    "page50Lines": 15
+  }
+}

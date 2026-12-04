@@ -1,0 +1,42 @@
+{
+  "brand": {
+    "sapphireDeep": "#0B4A78",
+    "sapphirePrimary": "#136CA8",
+    "skyLuminous": "#3999D8",
+    "skyMistTop": "#BFE2FA",
+    "skyMistMid": "#E4F2FC",
+    "skyMistBottom": "#F4F9FE",
+    "skySoftTint": "#E6F3FC",
+    "skyBorder": "#C4DFF2",
+    "pearlCard": "#FFFFFF",
+    "goldAccent": "#C9A24B",
+    "goldDomeBright": "#E2BC62",
+    "emeraldDeep": "#104C3B",
+    "emeraldPrimary": "#176B50",
+    "ivoryPaper": "#FDF8E9",
+    "inkDark": "#171711",
+    "nightBackground": "#0A1520",
+    "nightSurface": "#112233",
+    "sepiaPaper": "#F4ECD8",
+    "dayPure": "#FFFFFF"
+  },
+  "typography": {
+    "quranFont": "kfgqpc_uthmanic_hafs",
+    "arabicDisplayFont": "amiri",
+    "uiPrimaryFont": "cairo",
+    "uiSecondaryFont": "tajawal"
+  },
+  "spacingDp": {
+    "xs": 4,
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "xl": 32
+  },
+  "radiusDp": {
+    "sm": 10,
+    "md": 16,
+    "lg": 22,
+    "xl": 28
+  }
+}

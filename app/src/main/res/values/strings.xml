@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">صوت القرءان</string>
+    <string name="mushaf_subtitle">مصحف المدينة المنورة برواية حفص عن عاصم</string>
+    <string name="continue_reading">متابعة القراءة</string>
+    <string name="tajweed_mushaf">مصحف التجويد</string>
+    <string name="full_mushaf">المصحف الكامل</string>
+    <string name="surah_index">فهرس السور</string>
+    <string name="juz_index">فهرس الأجزاء</string>
+    <string name="hizb_index">الأحزاب</string>
+    <string name="pages_index">الصفحات</string>
+    <string name="search_title">البحث في القرآن</string>
+    <string name="favorites_title">المفضلة</string>
+    <string name="bookmarks_title">العلامات المرجعية</string>
+    <string name="last_read_title">آخر قراءة</string>
+    <string name="learn_tajweed">تعلم أحكام التجويد</string>
+    <string name="tajweed_legend_title">دليل ألوان التجويد</string>
+    <string name="reading_settings">إعدادات القراءة</string>
+    <string name="downloads_manager">إدارة التلاوات المحملة</string>
+    <string name="mushaf_index_title">فهرس المصحف</string>
+    <string name="basmalah">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_search">بحث</string>
+    <string name="cd_play_recitation">تشغيل التلاوة</string>
+    <string name="cd_tajweed_colors">دليل ألوان التجويد</string>
+    <string name="cd_bookmark">حفظ علامة مرجعية</string>
+    <string name="cd_index">فهرس المصحف</string>
+    <string name="cd_settings">الإعدادات</string>
+    <string name="cd_theme_switch">تغيير الثيم</string>
+</resources>
