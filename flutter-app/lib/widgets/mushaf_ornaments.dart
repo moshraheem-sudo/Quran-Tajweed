@@ -368,6 +368,7 @@ class MushafReferencePageScaffold extends StatelessWidget {
     required this.showOrnaments,
     required this.palette,
     required this.body,
+    this.expandToContent = false,
   });
 
   final Surah surah;
@@ -377,12 +378,21 @@ class MushafReferencePageScaffold extends StatelessWidget {
   final bool showOrnaments;
   final MushafPalette palette;
   final Widget body;
+  final bool expandToContent;
 
   @override
   Widget build(BuildContext context) {
+    final paddedBody = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: expandToContent ? 4 : 0,
+      ),
+      child: body,
+    );
     return Container(
       color: palette.pageBackground,
       child: Column(
+        mainAxisSize: expandToContent ? MainAxisSize.min : MainAxisSize.max,
         children: [
           if (showOrnaments) MushafTopMosaicFrieze(palette: palette),
           MushafReferenceTopHeaderBar(
@@ -392,12 +402,10 @@ class MushafReferencePageScaffold extends StatelessWidget {
             showOrnaments: showOrnaments,
             palette: palette,
           ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: body,
-            ),
-          ),
+          if (expandToContent)
+            paddedBody
+          else
+            Expanded(child: paddedBody),
           MushafBottomMosaicFrieze(
             pageNumber: pageNumber,
             showOrnaments: showOrnaments,

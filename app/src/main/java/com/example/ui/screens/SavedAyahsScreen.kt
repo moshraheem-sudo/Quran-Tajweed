@@ -144,23 +144,23 @@ fun SavedAyahsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         SkyHeroStatPill(
                             text = "${TajweedEngine.toArabicDigits(bookmarks.size)} علامة",
                             icon = Icons.Filled.Bookmark,
-                            modifier = Modifier.widthIn(min = 96.dp),
+                            modifier = Modifier.widthIn(min = 84.dp),
                         )
                         SkyHeroStatPill(
                             text = "${TajweedEngine.toArabicDigits(favorites.size)} مفضلة",
                             icon = Icons.Filled.Favorite,
-                            modifier = Modifier.widthIn(min = 96.dp),
+                            modifier = Modifier.widthIn(min = 84.dp),
                         )
                         SkyHeroStatPill(
                             text = "ص ${TajweedEngine.toArabicDigits(settings.lastReadPage)}",
                             icon = Icons.Filled.History,
-                            modifier = Modifier.widthIn(min = 96.dp),
+                            modifier = Modifier.widthIn(min = 84.dp),
                         )
                     }
                 }

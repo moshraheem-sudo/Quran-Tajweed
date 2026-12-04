@@ -645,12 +645,12 @@ fun MushafReferencePageScaffold(
     hizbQuarter: Int,
     showOrnaments: Boolean,
     modifier: Modifier = Modifier,
+    expandToContent: Boolean = false,
     body: @Composable () -> Unit,
 ) {
     val palette = LocalMushafPalette.current
     Column(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = (if (expandToContent) modifier.fillMaxWidth() else modifier.fillMaxSize())
             .background(palette.pageBackground),
     ) {
         if (showOrnaments) {
@@ -663,10 +663,16 @@ fun MushafReferencePageScaffold(
             showOrnaments = showOrnaments,
         )
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp),
+            modifier = if (expandToContent) {
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            } else {
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp)
+            },
         ) {
             body()
         }

@@ -73,10 +73,14 @@ class _SavedAyahsScreenState extends State<SavedAyahsScreen> {
                     borderRadius: 22,
                     child: Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          runAlignment: WrapAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
                           SkyHeroStatPill(
                             text:
                                 '${TajweedEngine.toArabicDigits(widget.repository.bookmarks.length)} علامة',

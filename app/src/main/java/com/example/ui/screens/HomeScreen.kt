@@ -40,7 +40,6 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FormatListNumbered
@@ -57,7 +56,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -77,7 +75,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.preferences.ReadingSettings
 import com.example.data.preferences.ReadingThemeMode
-import com.example.data.remote.AppUpdateManager
 import com.example.qurancore.engine.TajweedEngine
 import com.example.qurancore.model.Surah
 import com.example.ui.components.AdaptiveScreenContainer
@@ -462,13 +459,8 @@ private fun HomeTopBrandHeader(
                     maxLines = 2,
                     softWrap = true,
                 )
-                val versionArabic = remember {
-                    AppUpdateManager.CURRENT_VERSION
-                        .map { ch -> if (ch in '0'..'9') ('٠'.code + (ch - '0')).toChar() else ch }
-                        .joinToString("")
-                }
                 Text(
-                    text = "الإصدار $versionArabic • مصحف المدينة المنورة",
+                    text = "مصحف المدينة المنورة",
                     fontFamily = CairoFontFamily,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1216,14 +1208,14 @@ private fun HomeOfflineIntegrityPill(
             horizontalArrangement = Arrangement.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.CloudDone,
+                imageVector = Icons.AutoMirrored.Filled.MenuBook,
                 contentDescription = null,
                 tint = palette.sapphireDeepAccent,
                 modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "يعمل بالكامل دون إنترنت • ٦٠٤ صفحات • ٦٬٢٣٦ آية • دون تتبع",
+                text = "٦٠٤ صفحات • ٦٬٢٣٦ آية • دون تتبع",
                 fontFamily = CairoFontFamily,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold,

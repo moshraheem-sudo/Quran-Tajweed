@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -89,9 +90,13 @@ fun MushafPageRenderer(
     onWordTapped: (MushafWord) -> Unit,
     onWordLongPressed: (MushafWord) -> Unit,
     modifier: Modifier = Modifier,
+    textScale: Float = 1.0f,
+    referencePageHeight: Dp = 640.dp,
 ) {
     val palette = LocalMushafPalette.current
     val density = LocalDensity.current
+    val clampedScale = textScale.coerceIn(0.85f, 1.65f)
+    val isZoomedReflow = clampedScale > 1.03f
 
     val paletteVariant = remember(renderConfig.enabled, palette.isDark) {
         when {
@@ -121,10 +126,22 @@ fun MushafPageRenderer(
 
     BoxWithConstraints(
         modifier = modifier
-            .fillMaxSize()
+            .then(
+                if (isZoomedReflow) {
+                    Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                } else {
+                    Modifier.fillMaxSize()
+                },
+            )
             .testTag("mushaf_fixed_renderer_page_${fixedPage.pageNumber}"),
     ) {
-        val totalHeightDp = maxHeight
+        val totalHeightDp = if (!isZoomedReflow && constraints.hasBoundedHeight) {
+            maxHeight
+        } else {
+            referencePageHeight
+        }
         val isOpening = fixedPage.isOpeningSpread
         val slotCount = if (isOpening) {
             fixedPage.lines.size.coerceAtLeast(8)
@@ -140,8 +157,8 @@ fun MushafPageRenderer(
         }
 
         // Compute uniform harmonious page font size across all Ayah lines of this page
-        val availableWidthPx = with(density) { maxWidth.toPx() }
-        val slotHeightPx = with(density) { slotHeightDp.toPx() }
+        val availableWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
+        val slotHeightPx = with(density) { slotHeightDp.toPx() }.coerceAtLeast(1f)
         val usingQcf = qcfTypeface != null
 
         val uniformTextSizePx = remember(
@@ -160,54 +177,113 @@ fun MushafPageRenderer(
             )
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = if (isOpening) 10.dp else 0.dp),
-            verticalArrangement = if (isOpening) Arrangement.Center else Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            fixedPage.lines.forEach { line ->
-                when (line.type) {
-                    MushafLineType.SURAH_NAME -> {
-                        val surah = surahsByNumber[line.surahNumber]
-                        if (surah != null) {
-                            IlluminatedSurahHeaderLine(
-                                surah = surah,
-                                showOrnaments = showOrnaments,
-                                slotHeight = slotHeightDp,
+        if (isZoomedReflow) {
+            val zoomedTextSizePx = uniformTextSizePx * clampedScale
+            val segments = remember(fixedPage.pageNumber, fixedPage.lines) {
+                buildZoomedPageSegments(fixedPage.lines)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                segments.forEach { segment ->
+                    when (segment) {
+                        is ZoomedPageSegment.SurahHeader -> {
+                            val surah = surahsByNumber[segment.surahNumber]
+                            if (surah != null) {
+                                IlluminatedSurahHeaderLine(
+                                    surah = surah,
+                                    showOrnaments = showOrnaments,
+                                    slotHeight = slotHeightDp,
+                                )
+                            } else {
+                                Box(modifier = Modifier.fillMaxWidth().height(slotHeightDp))
+                            }
+                        }
+
+                        is ZoomedPageSegment.Basmallah -> {
+                            CalligraphicBasmalahLine(slotHeight = slotHeightDp)
+                        }
+
+                        is ZoomedPageSegment.AyahWords -> {
+                            MushafZoomedAyahBlockCanvas(
+                                words = segment.words,
+                                availableWidthPx = availableWidthPx,
+                                qcfTypeface = qcfTypeface,
+                                kfgqpcTypeface = kfgqpcTypeface,
+                                textSizePx = zoomedTextSizePx,
+                                isOpeningSpread = isOpening,
+                                baseTextColor = palette.textPrimary,
+                                highlightBgColor = palette.ayahHighlightBg,
+                                ayahsByKey = ayahsByKey,
+                                tajweedEngine = tajweedEngine,
+                                renderConfig = renderConfig,
+                                highlightedAyahKey = highlightedAyahKey,
+                                focusedAyahKey = focusedAyahKey,
+                                bookmarkedAyahKeys = bookmarkedAyahKeys,
+                                favoriteAyahKeys = favoriteAyahKeys,
+                                hifzMarkedAyahKeys = hifzMarkedAyahKeys,
+                                onWordTapped = onWordTapped,
+                                onWordLongPressed = onWordLongPressed,
                             )
-                        } else {
-                            Box(modifier = Modifier.fillMaxWidth().height(slotHeightDp))
                         }
                     }
+                }
+            }
+        } else {
+            val shrunkTextSizePx = uniformTextSizePx * clampedScale.coerceIn(0.80f, 1.0f)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = if (isOpening) 10.dp else 0.dp),
+                verticalArrangement = if (isOpening) Arrangement.Center else Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                fixedPage.lines.forEach { line ->
+                    when (line.type) {
+                        MushafLineType.SURAH_NAME -> {
+                            val surah = surahsByNumber[line.surahNumber]
+                            if (surah != null) {
+                                IlluminatedSurahHeaderLine(
+                                    surah = surah,
+                                    showOrnaments = showOrnaments,
+                                    slotHeight = slotHeightDp,
+                                )
+                            } else {
+                                Box(modifier = Modifier.fillMaxWidth().height(slotHeightDp))
+                            }
+                        }
 
-                    MushafLineType.BASMALLAH -> {
-                        CalligraphicBasmalahLine(
-                            slotHeight = slotHeightDp,
-                        )
-                    }
+                        MushafLineType.BASMALLAH -> {
+                            CalligraphicBasmalahLine(
+                                slotHeight = slotHeightDp,
+                            )
+                        }
 
-                    MushafLineType.AYAH -> {
-                        MushafFixedAyahLineCanvas(
-                            line = line,
-                            qcfTypeface = qcfTypeface,
-                            kfgqpcTypeface = kfgqpcTypeface,
-                            baseTextSizePx = uniformTextSizePx,
-                            slotHeightDp = slotHeightDp,
-                            baseTextColor = palette.textPrimary,
-                            highlightBgColor = palette.ayahHighlightBg,
-                            ayahsByKey = ayahsByKey,
-                            tajweedEngine = tajweedEngine,
-                            renderConfig = renderConfig,
-                            highlightedAyahKey = highlightedAyahKey,
-                            focusedAyahKey = focusedAyahKey,
-                            bookmarkedAyahKeys = bookmarkedAyahKeys,
-                            favoriteAyahKeys = favoriteAyahKeys,
-                            hifzMarkedAyahKeys = hifzMarkedAyahKeys,
-                            onWordTapped = onWordTapped,
-                            onWordLongPressed = onWordLongPressed,
-                        )
+                        MushafLineType.AYAH -> {
+                            MushafFixedAyahLineCanvas(
+                                line = line,
+                                qcfTypeface = qcfTypeface,
+                                kfgqpcTypeface = kfgqpcTypeface,
+                                baseTextSizePx = shrunkTextSizePx,
+                                slotHeightDp = slotHeightDp,
+                                baseTextColor = palette.textPrimary,
+                                highlightBgColor = palette.ayahHighlightBg,
+                                ayahsByKey = ayahsByKey,
+                                tajweedEngine = tajweedEngine,
+                                renderConfig = renderConfig,
+                                highlightedAyahKey = highlightedAyahKey,
+                                focusedAyahKey = focusedAyahKey,
+                                bookmarkedAyahKeys = bookmarkedAyahKeys,
+                                favoriteAyahKeys = favoriteAyahKeys,
+                                hifzMarkedAyahKeys = hifzMarkedAyahKeys,
+                                onWordTapped = onWordTapped,
+                                onWordLongPressed = onWordLongPressed,
+                            )
+                        }
                     }
                 }
             }
@@ -664,9 +740,340 @@ private fun findHitWord(boxes: List<WordHitBox>, x: Float, y: Float): MushafWord
     for (box in boxes) {
         if (box.rect.contains(x, y)) return box.word
     }
-    // Nearest horizontal fallback within the same line
+    // Nearest distance fallback (supports multiline zoomed blocks accurately)
     return boxes.minByOrNull { box ->
         val cx = (box.rect.left + box.rect.right) / 2f
-        kotlin.math.abs(cx - x)
+        val cy = (box.rect.top + box.rect.bottom) / 2f
+        val dx = cx - x
+        val dy = cy - y
+        dx * dx + dy * dy
     }?.word
+}
+
+private sealed interface ZoomedPageSegment {
+    data class SurahHeader(val surahNumber: Int) : ZoomedPageSegment
+    data object Basmallah : ZoomedPageSegment
+    data class AyahWords(val words: List<MushafWord>) : ZoomedPageSegment
+}
+
+private fun buildZoomedPageSegments(lines: List<MushafFixedLine>): List<ZoomedPageSegment> {
+    val result = mutableListOf<ZoomedPageSegment>()
+    var buffer = mutableListOf<MushafWord>()
+    for (line in lines) {
+        when (line.type) {
+            MushafLineType.SURAH_NAME -> {
+                if (buffer.isNotEmpty()) {
+                    result.add(ZoomedPageSegment.AyahWords(buffer))
+                    buffer = mutableListOf()
+                }
+                result.add(ZoomedPageSegment.SurahHeader(line.surahNumber))
+            }
+
+            MushafLineType.BASMALLAH -> {
+                if (buffer.isNotEmpty()) {
+                    result.add(ZoomedPageSegment.AyahWords(buffer))
+                    buffer = mutableListOf()
+                }
+                result.add(ZoomedPageSegment.Basmallah)
+            }
+
+            MushafLineType.AYAH -> {
+                buffer.addAll(line.words)
+            }
+        }
+    }
+    if (buffer.isNotEmpty()) {
+        result.add(ZoomedPageSegment.AyahWords(buffer))
+    }
+    return result
+}
+
+private data class ZoomedMeasuredWord(
+    val word: MushafWord,
+    val widthPx: Float,
+    val fallbackSpannable: android.text.SpannableString?,
+)
+
+@Composable
+private fun MushafZoomedAyahBlockCanvas(
+    words: List<MushafWord>,
+    availableWidthPx: Float,
+    qcfTypeface: Typeface?,
+    kfgqpcTypeface: Typeface,
+    textSizePx: Float,
+    isOpeningSpread: Boolean,
+    baseTextColor: Color,
+    highlightBgColor: Color,
+    ayahsByKey: Map<Pair<Int, Int>, Ayah>,
+    tajweedEngine: TajweedEngine,
+    renderConfig: TajweedRenderConfig,
+    highlightedAyahKey: Pair<Int, Int>?,
+    focusedAyahKey: Pair<Int, Int>?,
+    bookmarkedAyahKeys: Set<Pair<Int, Int>>,
+    favoriteAyahKeys: Set<Pair<Int, Int>>,
+    hifzMarkedAyahKeys: Set<Pair<Int, Int>>,
+    onWordTapped: (MushafWord) -> Unit,
+    onWordLongPressed: (MushafWord) -> Unit,
+) {
+    if (words.isEmpty()) return
+    val density = LocalDensity.current
+    val hitBoxes = remember(words) { mutableListOf<WordHitBox>() }
+    val usingQcf = qcfTypeface != null
+    val activeTypeface = qcfTypeface ?: kfgqpcTypeface
+    val baseInkArgb = baseTextColor.toArgb()
+    val highlightArgb = highlightBgColor.toArgb()
+    val usableWidthPx = availableWidthPx.coerceAtLeast(1f)
+    val naturalGapPx = if (usingQcf) textSizePx * 0.10f else textSizePx * 0.22f
+    val rowHeightPx = textSizePx * 1.92f
+
+    val measuredRows = remember(
+        words,
+        usingQcf,
+        activeTypeface,
+        textSizePx,
+        usableWidthPx,
+        renderConfig,
+        baseInkArgb,
+    ) {
+        val probePaint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = activeTypeface
+            textSize = textSizePx
+            isSubpixelText = true
+        }
+        val measured = words.map { word ->
+            val rawW = if (usingQcf) {
+                probePaint.measureText(word.glyphCodeV2)
+            } else if (word.isAyahEnd) {
+                textSizePx * 1.08f
+            } else {
+                probePaint.measureText(word.textUthmani)
+            }
+            val spannable = if (!usingQcf && renderConfig.enabled && !word.isAyahEnd) {
+                buildOfflineWordTajweedSpannable(word, ayahsByKey, tajweedEngine, renderConfig)
+            } else {
+                null
+            }
+            ZoomedMeasuredWord(
+                word = word,
+                widthPx = rawW.coerceAtLeast(1f),
+                fallbackSpannable = spannable,
+            )
+        }
+
+        val rows = mutableListOf<List<ZoomedMeasuredWord>>()
+        var currentRow = mutableListOf<ZoomedMeasuredWord>()
+        var currentWidth = 0f
+
+        for (item in measured) {
+            val cappedWidth = item.widthPx.coerceAtMost(usableWidthPx * 0.98f)
+            val neededGap = if (currentRow.isEmpty()) 0f else naturalGapPx
+            if (currentRow.isNotEmpty() && currentWidth + neededGap + cappedWidth > usableWidthPx) {
+                rows.add(currentRow)
+                currentRow = mutableListOf(item)
+                currentWidth = cappedWidth
+            } else {
+                currentRow.add(item)
+                currentWidth += neededGap + cappedWidth
+            }
+        }
+        if (currentRow.isNotEmpty()) {
+            rows.add(currentRow)
+        }
+        rows.toList()
+    }
+
+    val totalHeightDp = with(density) { (measuredRows.size * rowHeightPx).toDp() }
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(totalHeightDp)
+            .pointerInput(words) {
+                detectTapGestures(
+                    onTap = { tapOffset ->
+                        val hit = findHitWord(hitBoxes, tapOffset.x, tapOffset.y)
+                        if (hit != null) {
+                            onWordTapped(hit)
+                        } else {
+                            onWordTapped(words.first())
+                        }
+                    },
+                    onLongPress = { pressOffset ->
+                        val hit = findHitWord(hitBoxes, pressOffset.x, pressOffset.y)
+                            ?: words.firstOrNull()
+                        if (hit != null) {
+                            onWordLongPressed(hit)
+                        }
+                    },
+                )
+            }
+            .testTag("mushaf_zoomed_ayah_block"),
+    ) {
+        val paint = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = activeTypeface
+            textSize = textSizePx
+            color = baseInkArgb
+            isSubpixelText = true
+        }
+        val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = highlightArgb
+            style = Paint.Style.FILL
+        }
+        val focusBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0x5CFBBF24.toInt() else 0x52F59E0B.toInt()
+            style = Paint.Style.FILL
+        }
+        val focusLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0xFFFFD166.toInt() else 0xFFE07A00.toInt()
+            style = Paint.Style.FILL
+        }
+        val bookmarkBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0x4222A89A.toInt() else 0x3316876B.toInt()
+            style = Paint.Style.FILL
+        }
+        val bookmarkLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0xCC4ADBC8.toInt() else 0xBF127359.toInt()
+            style = Paint.Style.FILL
+        }
+        val favoriteBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0x40E8BF5A.toInt() else 0x36D49B24.toInt()
+            style = Paint.Style.FILL
+        }
+        val favoriteLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (renderConfig.isDarkSurface) 0xCCE8C774.toInt() else 0xC4B88412.toInt()
+            style = Paint.Style.FILL
+        }
+
+        hitBoxes.clear()
+
+        drawIntoCanvas { canvas ->
+            val native = canvas.nativeCanvas
+            measuredRows.forEachIndexed { rowIdx, row ->
+                val rowTop = rowIdx * rowHeightPx
+                val rowBottom = rowTop + rowHeightPx
+                val isLastRow = rowIdx == measuredRows.lastIndex
+
+                val drawnWidths = FloatArray(row.size) { idx ->
+                    val w = row[idx].widthPx
+                    if (w > size.width && w > 0f) size.width * 0.98f else w
+                }
+                val sumWidths = drawnWidths.sum()
+                val rawGap = if (!isOpeningSpread && !isLastRow && row.size > 1) {
+                    (size.width - sumWidths) / (row.size - 1)
+                } else {
+                    naturalGapPx
+                }
+                val gap = if (rawGap in naturalGapPx..(textSizePx * 0.85f)) rawGap else naturalGapPx
+                val rowTotalWidth = sumWidths + gap * (row.size - 1).coerceAtLeast(0)
+
+                var cursorRightX = if (isOpeningSpread) {
+                    ((size.width + rowTotalWidth) / 2f).coerceAtMost(size.width)
+                } else if (!isLastRow && rawGap in naturalGapPx..(textSizePx * 0.85f)) {
+                    size.width
+                } else {
+                    size.width
+                }
+
+                for (i in row.indices) {
+                    val item = row[i]
+                    val word = item.word
+                    val wordScale = if (item.widthPx > size.width && item.widthPx > 0f) {
+                        (size.width / item.widthPx) * 0.98f
+                    } else {
+                        1f
+                    }
+                    paint.textSize = textSizePx * wordScale
+                    val drawnWidth = item.widthPx * wordScale
+                    val leftX = (cursorRightX - drawnWidth).coerceAtLeast(0f)
+                    val rightX = cursorRightX
+
+                    hitBoxes.add(WordHitBox(rect = RectF(leftX, rowTop, rightX, rowBottom), word = word))
+
+                    val wordKey = word.surahNumber to word.ayahNumber
+                    val isReciting = highlightedAyahKey == wordKey
+                    val isFocused = focusedAyahKey == wordKey
+                    val isBookmarked = wordKey in bookmarkedAyahKeys
+                    val isFavorite = wordKey in favoriteAyahKeys || wordKey in hifzMarkedAyahKeys
+
+                    val bgRect = RectF(
+                        leftX - 2.5f,
+                        rowTop + rowHeightPx * 0.08f,
+                        rightX + 2.5f,
+                        rowTop + rowHeightPx * 0.92f,
+                    )
+                    if (isFocused) {
+                        native.drawRoundRect(bgRect, 8f, 8f, focusBgPaint)
+                        native.drawRoundRect(
+                            RectF(leftX - 1.5f, rowTop + rowHeightPx * 0.88f, rightX + 1.5f, rowTop + rowHeightPx * 0.94f),
+                            3f, 3f, focusLinePaint,
+                        )
+                        native.drawRoundRect(
+                            RectF(leftX - 1.5f, rowTop + rowHeightPx * 0.06f, rightX + 1.5f, rowTop + rowHeightPx * 0.12f),
+                            3f, 3f, focusLinePaint,
+                        )
+                    } else if (isReciting) {
+                        native.drawRoundRect(bgRect, 8f, 8f, highlightPaint)
+                    } else if (isBookmarked) {
+                        native.drawRoundRect(bgRect, 8f, 8f, bookmarkBgPaint)
+                        native.drawRoundRect(
+                            RectF(leftX - 1f, rowTop + rowHeightPx * 0.88f, rightX + 1f, rowTop + rowHeightPx * 0.94f),
+                            3f, 3f, bookmarkLinePaint,
+                        )
+                    } else if (isFavorite) {
+                        native.drawRoundRect(bgRect, 8f, 8f, favoriteBgPaint)
+                        native.drawRoundRect(
+                            RectF(leftX - 1f, rowTop + rowHeightPx * 0.88f, rightX + 1f, rowTop + rowHeightPx * 0.94f),
+                            3f, 3f, favoriteLinePaint,
+                        )
+                    }
+                    if (isBookmarked && isFavorite && !isReciting && !isFocused) {
+                        native.drawRoundRect(
+                            RectF(leftX - 1f, rowTop + rowHeightPx * 0.06f, rightX + 1f, rowTop + rowHeightPx * 0.11f),
+                            3f, 3f, favoriteLinePaint,
+                        )
+                    }
+
+                    val fm = paint.fontMetrics
+                    val baselineY = rowTop + (rowHeightPx - (fm.ascent + fm.descent)) / 2f
+
+                    if (usingQcf) {
+                        paint.color = baseInkArgb
+                        native.drawText(word.glyphCodeV2, leftX, baselineY, paint)
+                    } else if (word.isAyahEnd) {
+                        drawOfflineAyahMedallion(
+                            native = native,
+                            centerX = (leftX + rightX) / 2f,
+                            centerY = rowTop + rowHeightPx / 2f,
+                            radius = min(drawnWidth, rowHeightPx) * 0.37f,
+                            ayahNumber = word.ayahNumber,
+                            isDark = renderConfig.isDarkSurface,
+                            numberTypeface = kfgqpcTypeface,
+                        )
+                    } else {
+                        val spannable = item.fallbackSpannable
+                        if (spannable != null) {
+                            paint.color = baseInkArgb
+                            val layoutWidth = (drawnWidth + 12f).toInt().coerceAtLeast(1)
+                            val wordLayout = android.text.StaticLayout.Builder
+                                .obtain(spannable, 0, spannable.length, paint, layoutWidth)
+                                .setAlignment(android.text.Layout.Alignment.ALIGN_NORMAL)
+                                .setIncludePad(false)
+                                .setMaxLines(1)
+                                .build()
+                            val lineBaseline = wordLayout.getLineBaseline(0).toFloat()
+                            native.save()
+                            native.translate(leftX, baselineY - lineBaseline)
+                            wordLayout.draw(native)
+                            native.restore()
+                        } else {
+                            paint.color = baseInkArgb
+                            native.drawText(word.textUthmani, leftX, baselineY, paint)
+                        }
+                    }
+
+                    cursorRightX = leftX - gap
+                }
+            }
+        }
+    }
 }

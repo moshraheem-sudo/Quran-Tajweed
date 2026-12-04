@@ -640,7 +640,7 @@ fun SkyHeroStatPill(
         shadowElevation = 2.dp,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -648,18 +648,18 @@ fun SkyHeroStatPill(
                 imageVector = icon,
                 contentDescription = null,
                 tint = palette.heroPillIconTint,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(15.dp),
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = text,
                 fontFamily = CairoFontFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
+                fontSize = 11.5.sp,
+                lineHeight = 16.sp,
                 color = palette.heroPillText,
                 textAlign = TextAlign.Center,
-                maxLines = 3,
+                maxLines = 2,
                 softWrap = true,
             )
         }
@@ -860,6 +860,8 @@ fun SkySegmentedTabBar(
                 .padding(5.dp),
         ) {
             val useEqualRow = tabs.size <= 4 && maxWidth >= 260.dp && fontScale <= 1.35f
+            val compactTabs = tabs.size >= 3
+            val denseTabs = tabs.size >= 4
             val spacing = 4.dp
 
             if (useEqualRow) {
@@ -872,7 +874,8 @@ fun SkySegmentedTabBar(
                         SkySegmentedTabPill(
                             spec = spec,
                             isSelected = index == selectedIndex,
-                            compactTabs = tabs.size >= 4,
+                            compactTabs = compactTabs,
+                            denseTabs = denseTabs,
                             palette = palette,
                             onClick = { onSelect(index) },
                             modifier = Modifier.weight(1f),
@@ -891,7 +894,8 @@ fun SkySegmentedTabBar(
                         SkySegmentedTabPill(
                             spec = spec,
                             isSelected = index == selectedIndex,
-                            compactTabs = tabs.size >= 4,
+                            compactTabs = compactTabs,
+                            denseTabs = denseTabs,
                             palette = palette,
                             onClick = { onSelect(index) },
                             modifier = Modifier.widthIn(min = 84.dp),
@@ -908,6 +912,7 @@ private fun SkySegmentedTabPill(
     spec: SkySegmentedTabSpec,
     isSelected: Boolean,
     compactTabs: Boolean,
+    denseTabs: Boolean,
     palette: SkySanctuaryPalette,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -936,7 +941,14 @@ private fun SkySegmentedTabPill(
                         Modifier.background(Color.Transparent)
                     },
                 )
-                .padding(horizontal = if (compactTabs) 4.dp else 10.dp, vertical = 9.dp),
+                .padding(
+                    horizontal = when {
+                        denseTabs -> 4.dp
+                        compactTabs -> 5.dp
+                        else -> 10.dp
+                    },
+                    vertical = 8.dp,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Row(
@@ -947,20 +959,24 @@ private fun SkySegmentedTabPill(
                     imageVector = spec.icon,
                     contentDescription = null,
                     tint = if (isSelected) Color.White else palette.sapphireDeepAccent,
-                    modifier = Modifier.size(if (compactTabs) 15.dp else 16.dp),
+                    modifier = Modifier.size(if (compactTabs) 14.dp else 16.dp),
                 )
                 Spacer(modifier = Modifier.width(if (compactTabs) 3.dp else 5.dp))
                 Text(
                     text = spec.title,
                     fontFamily = CairoFontFamily,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                    fontSize = if (compactTabs) 11.5.sp else 12.5.sp,
-                    lineHeight = 15.sp,
+                    fontSize = when {
+                        denseTabs -> 10.5.sp
+                        compactTabs -> 10.5.sp
+                        else -> 12.sp
+                    },
+                    lineHeight = 13.5.sp,
                     color = if (isSelected) Color.White else palette.inkPrimary,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    softWrap = true,
+                    overflow = TextOverflow.Clip,
                 )
             }
         }

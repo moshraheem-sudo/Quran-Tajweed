@@ -77,16 +77,20 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   }
 
   double _computeTargetScrollOffset(int pageNumber, int firstLineIdx, MushafFixedPage fixedPage) {
+    final pageScale = widget.repository.settings.pageScale.clamp(0.85, 1.6);
+    final effectiveExtent = pageScale > 1.03
+        ? _pageExtent * (1.0 + (pageScale - 1.0) * 0.72)
+        : _pageExtent;
     final targetIdx = (pageNumber - 1).clamp(0, QuranRepository.totalPages - 1);
-    final itemExtent = _pageExtent + 6.0;
+    final itemExtent = effectiveExtent + 6.0;
     if (fixedPage.isOpeningSpread) {
       return targetIdx * itemExtent;
     }
     if (firstLineIdx <= 4 && targetIdx > 0) {
-      return (targetIdx * itemExtent - _pageExtent * 0.17).clamp(0.0, double.infinity);
+      return (targetIdx * itemExtent - effectiveExtent * 0.17).clamp(0.0, double.infinity);
     }
     final lineCenterFrac = 0.10 + ((firstLineIdx + 0.5) / 15.0) * 0.80;
-    final offset = ((lineCenterFrac - 0.34) * _pageExtent).clamp(0.0, _pageExtent * 0.44);
+    final offset = ((lineCenterFrac - 0.34) * effectiveExtent).clamp(0.0, effectiveExtent * 0.44);
     return targetIdx * itemExtent + offset;
   }
 
@@ -406,79 +410,87 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             _pageExtent = constraints.maxHeight.clamp(520.0, 1200.0);
-                            return Transform.scale(
-                              scale: settings.pageScale.clamp(0.85, 1.6),
-                              child: ListView.separated(
-                                controller: _scrollController,
-                                itemCount: QuranRepository.totalPages,
-                                separatorBuilder: (_, __) => const SizedBox(height: 6),
-                                itemBuilder: (context, index) {
-                                  final pageNum = index + 1;
-                                  final pageData = widget.repository.getPage(pageNum);
-                                  final fixedPage = widget.repository.getFixedPage(pageNum);
+                            final pageScale = settings.pageScale.clamp(0.85, 1.6);
+                            final isZoomedReflow = pageScale > 1.03;
+                            return ListView.separated(
+                              controller: _scrollController,
+                              itemCount: QuranRepository.totalPages,
+                              separatorBuilder: (_, __) => const SizedBox(height: 6),
+                              itemBuilder: (context, index) {
+                                final pageNum = index + 1;
+                                final pageData = widget.repository.getPage(pageNum);
+                                final fixedPage = widget.repository.getFixedPage(pageNum);
 
-                                  return Center(
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(maxWidth: 660),
-                                      child: SizedBox(
-                                        height: _pageExtent,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            setState(() => _toolbarVisible = !_toolbarVisible);
-                                            _scheduleAutoHide();
-                                          },
-                                          child: MushafReferencePageScaffold(
-                                            surah: pageData.primarySurah,
-                                            pageNumber: pageData.pageNumber,
-                                            juzNumber: pageData.juzNumber,
-                                            hizbQuarter: pageData.hizbQuarter,
-                                            showOrnaments: settings.ornamentsEnabled,
-                                            palette: palette,
-                                            body: MushafPageRenderer(
-                                              fixedPage: fixedPage,
-                                              surahsByNumber: widget.repository.surahsByNumber,
-                                              ayahsByKey: widget.repository.ayahsByKey,
-                                              qcfFontManager: widget.qcfFontManager,
-                                              tajweedEngine: widget.repository.tajweedEngine,
-                                              renderConfig: renderConfig,
-                                              palette: palette,
-                                              showOrnaments: settings.ornamentsEnabled,
-                                              highlightedAyahKey: highlightedKey,
-                                              focusedAyahKey: _focusedAyahKey,
-                                              bookmarkedAyahKeys: widget.repository.bookmarkedAyahKeys,
-                                              favoriteAyahKeys: widget.repository.favoriteAyahKeys,
-                                              hifzMarkedAyahKeys: const {},
-                                              onWordTapped: (word) {
-                                                if (word.isAyahEnd) {
-                                                  final ayah = widget.repository.getAyah(
-                                                    word.surahNumber,
-                                                    word.ayahNumber,
-                                                  );
-                                                  if (ayah != null) {
-                                                    _openAyahSheet(ayah, palette, renderConfig);
-                                                  }
-                                                } else {
-                                                  setState(() => _toolbarVisible = !_toolbarVisible);
-                                                  _scheduleAutoHide();
-                                                }
-                                              },
-                                              onWordLongPressed: (word) {
-                                                final ayah = widget.repository.getAyah(
-                                                  word.surahNumber,
-                                                  word.ayahNumber,
-                                                );
-                                                if (ayah != null) {
-                                                  _openAyahSheet(ayah, palette, renderConfig);
-                                                }
-                                              },
-                                            ),
+                                return Center(
+                                  child: ConstrainedBox(
+                                    constraints: isZoomedReflow
+                                        ? BoxConstraints(
+                                            maxWidth: 660,
+                                            minHeight: _pageExtent,
+                                          )
+                                        : BoxConstraints(
+                                            maxWidth: 660,
+                                            minHeight: _pageExtent,
+                                            maxHeight: _pageExtent,
                                           ),
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        setState(() => _toolbarVisible = !_toolbarVisible);
+                                        _scheduleAutoHide();
+                                      },
+                                      child: MushafReferencePageScaffold(
+                                        surah: pageData.primarySurah,
+                                        pageNumber: pageData.pageNumber,
+                                        juzNumber: pageData.juzNumber,
+                                        hizbQuarter: pageData.hizbQuarter,
+                                        showOrnaments: settings.ornamentsEnabled,
+                                        palette: palette,
+                                        expandToContent: isZoomedReflow,
+                                        body: MushafPageRenderer(
+                                          fixedPage: fixedPage,
+                                          surahsByNumber: widget.repository.surahsByNumber,
+                                          ayahsByKey: widget.repository.ayahsByKey,
+                                          qcfFontManager: widget.qcfFontManager,
+                                          tajweedEngine: widget.repository.tajweedEngine,
+                                          renderConfig: renderConfig,
+                                          palette: palette,
+                                          showOrnaments: settings.ornamentsEnabled,
+                                          highlightedAyahKey: highlightedKey,
+                                          focusedAyahKey: _focusedAyahKey,
+                                          bookmarkedAyahKeys: widget.repository.bookmarkedAyahKeys,
+                                          favoriteAyahKeys: widget.repository.favoriteAyahKeys,
+                                          hifzMarkedAyahKeys: const {},
+                                          textScale: pageScale,
+                                          referencePageHeight: _pageExtent,
+                                          onWordTapped: (word) {
+                                            if (word.isAyahEnd) {
+                                              final ayah = widget.repository.getAyah(
+                                                word.surahNumber,
+                                                word.ayahNumber,
+                                              );
+                                              if (ayah != null) {
+                                                _openAyahSheet(ayah, palette, renderConfig);
+                                              }
+                                            } else {
+                                              setState(() => _toolbarVisible = !_toolbarVisible);
+                                              _scheduleAutoHide();
+                                            }
+                                          },
+                                          onWordLongPressed: (word) {
+                                            final ayah = widget.repository.getAyah(
+                                              word.surahNumber,
+                                              word.ayahNumber,
+                                            );
+                                            if (ayah != null) {
+                                              _openAyahSheet(ayah, palette, renderConfig);
+                                            }
+                                          },
                                         ),
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                );
+                              },
                             );
                           },
                         ),
@@ -777,11 +789,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'صفحة ${TajweedEngine.toArabicDigits(_currentPage)} • الجزء ${TajweedEngine.toArabicDigits(pageData.juzNumber)} (اضغط للانتقال)',
+                                      'صفحة ${TajweedEngine.toArabicDigits(_currentPage)} • الجزء ${TajweedEngine.toArabicDigits(pageData.juzNumber)} (للانتقال)',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 10.5,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.w600,
                                         color: accentColor,
                                       ),

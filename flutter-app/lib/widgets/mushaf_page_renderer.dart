@@ -24,6 +24,8 @@ class MushafPageRenderer extends StatefulWidget {
     this.bookmarkedAyahKeys = const {},
     this.favoriteAyahKeys = const {},
     this.hifzMarkedAyahKeys = const {},
+    this.textScale = 1.0,
+    this.referencePageHeight = 640.0,
     required this.onWordTapped,
     required this.onWordLongPressed,
   });
@@ -41,6 +43,8 @@ class MushafPageRenderer extends StatefulWidget {
   final Set<String> bookmarkedAyahKeys;
   final Set<String> favoriteAyahKeys;
   final Set<String> hifzMarkedAyahKeys;
+  final double textScale;
+  final double referencePageHeight;
   final ValueChanged<MushafWord> onWordTapped;
   final ValueChanged<MushafWord> onWordLongPressed;
 
@@ -85,6 +89,9 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
 
   @override
   Widget build(BuildContext context) {
+    final clampedScale = widget.textScale.clamp(0.85, 1.65);
+    final isZoomedReflow = clampedScale > 1.03;
+
     return ListenableBuilder(
       listenable: widget.qcfFontManager,
       builder: (context, _) {
@@ -95,7 +102,9 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final totalH = constraints.maxHeight;
+            final totalH = (!isZoomedReflow && constraints.hasBoundedHeight)
+                ? constraints.maxHeight
+                : widget.referencePageHeight;
             final totalW = constraints.maxWidth;
             final isOpening = widget.fixedPage.isOpeningSpread;
             final slotCount = isOpening
@@ -115,6 +124,88 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
               isOpening: isOpening,
             );
 
+            if (isZoomedReflow) {
+              final zoomedFontSize = baseFontSize * clampedScale;
+              final activeFamily = qcfFamily ?? 'KFGQPCUthmanicHafs';
+              final children = <Widget>[];
+              final pendingWords = <MushafWord>[];
+
+              void flushPendingWords() {
+                if (pendingWords.isEmpty) return;
+                final wordsCopy = List<MushafWord>.from(pendingWords);
+                pendingWords.clear();
+                children.add(
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: isOpening
+                              ? WrapAlignment.center
+                              : WrapAlignment.start,
+                          runAlignment: WrapAlignment.start,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: zoomedFontSize * (usingQcf ? 0.08 : 0.22),
+                          runSpacing: zoomedFontSize * 0.36,
+                          children: wordsCopy.map((word) {
+                            return _buildWordTile(
+                              word: word,
+                              usingQcf: usingQcf,
+                              activeFamily: activeFamily,
+                              fontSize: zoomedFontSize,
+                              medallionDiameter:
+                                  (zoomedFontSize * 1.15).clamp(22.0, 44.0),
+                              horizontalPad: 1.5,
+                            );
+                          }).toList(growable: false),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              for (final line in widget.fixedPage.lines) {
+                switch (line.type) {
+                  case MushafLineType.surahName:
+                    flushPendingWords();
+                    final surah = widget.surahsByNumber[line.surahNumber];
+                    children.add(
+                      surah == null
+                          ? SizedBox(height: slotHeight)
+                          : IlluminatedSurahHeaderLine(
+                              surah: surah,
+                              showOrnaments: widget.showOrnaments,
+                              slotHeight: slotHeight,
+                              palette: widget.palette,
+                            ),
+                    );
+                  case MushafLineType.basmallah:
+                    flushPendingWords();
+                    children.add(
+                      CalligraphicBasmalahLine(
+                        slotHeight: slotHeight,
+                        palette: widget.palette,
+                      ),
+                    );
+                  case MushafLineType.ayah:
+                    pendingWords.addAll(line.words);
+                }
+              }
+              flushPendingWords();
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: children,
+                ),
+              );
+            }
+
+            final effectiveFontSize = baseFontSize * clampedScale.clamp(0.80, 1.0);
             return Padding(
               padding: EdgeInsets.symmetric(vertical: isOpening ? 10 : 0),
               child: Column(
@@ -141,7 +232,7 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
                       return _FixedAyahLineWidget(
                         line: line,
                         qcfFamily: qcfFamily,
-                        baseFontSize: baseFontSize,
+                        baseFontSize: effectiveFontSize,
                         slotHeight: slotHeight,
                         palette: widget.palette,
                         ayahsByKey: widget.ayahsByKey,
@@ -162,6 +253,79 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildWordTile({
+    required MushafWord word,
+    required bool usingQcf,
+    required String activeFamily,
+    required double fontSize,
+    required double medallionDiameter,
+    required double horizontalPad,
+  }) {
+    final key = '${word.surahNumber}:${word.ayahNumber}';
+    final isHighlighted = widget.highlightedAyahKey == key;
+    final isFocused = widget.focusedAyahKey == key;
+    final isBookmarked = widget.bookmarkedAyahKeys.contains(key);
+    final isFavorite = widget.favoriteAyahKeys.contains(key) ||
+        widget.hifzMarkedAyahKeys.contains(key);
+
+    final decoration = _buildAyahWordDecoration(
+      palette: widget.palette,
+      isFocused: isFocused,
+      isHighlighted: isHighlighted,
+      isBookmarked: isBookmarked,
+      isFavorite: isFavorite,
+    );
+
+    Widget child;
+    if (usingQcf) {
+      child = Text(
+        word.glyphCodeV2,
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        style: TextStyle(
+          fontFamily: activeFamily,
+          fontSize: fontSize,
+          color: widget.palette.textPrimary,
+          height: 1.0,
+        ),
+      );
+    } else if (word.isAyahEnd) {
+      child = OfflineAyahMedallion(
+        ayahNumber: word.ayahNumber,
+        diameter: medallionDiameter,
+        isDark: widget.palette.isDark,
+      );
+    } else {
+      child = RichText(
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+        text: buildOfflineMushafWordSpan(
+          word: word,
+          fontFamily: activeFamily,
+          fontSize: fontSize,
+          palette: widget.palette,
+          ayahsByKey: widget.ayahsByKey,
+          tajweedEngine: widget.tajweedEngine,
+          renderConfig: widget.renderConfig,
+        ),
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => widget.onWordTapped(word),
+      onLongPress: () => widget.onWordLongPressed(word),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPad,
+          vertical: 2,
+        ),
+        decoration: decoration,
+        child: child,
+      ),
     );
   }
 
@@ -215,6 +379,69 @@ class _MushafPageRendererState extends State<MushafPageRenderer> {
     )..layout();
     return tp.width;
   }
+}
+
+BoxDecoration? _buildAyahWordDecoration({
+  required MushafPalette palette,
+  required bool isFocused,
+  required bool isHighlighted,
+  required bool isBookmarked,
+  required bool isFavorite,
+}) {
+  final Color focusBg = palette.isDark
+      ? const Color(0x5CFBBF24)
+      : const Color(0x52F59E0B);
+  final Color focusBar = palette.isDark
+      ? const Color(0xFFFFD166)
+      : const Color(0xFFE07A00);
+  final Color bookmarkBg = palette.isDark
+      ? const Color(0x4222A89A)
+      : const Color(0x3316876B);
+  final Color bookmarkBar = palette.isDark
+      ? const Color(0xCC4ADBC8)
+      : const Color(0xBF127359);
+  final Color favoriteBg = palette.isDark
+      ? const Color(0x40E8BF5A)
+      : const Color(0x36D49B24);
+  final Color favoriteBar = palette.isDark
+      ? const Color(0xCCE8C774)
+      : const Color(0xBFA87B12);
+
+  if (isFocused) {
+    return BoxDecoration(
+      color: focusBg,
+      borderRadius: BorderRadius.circular(6),
+      border: Border(
+        top: BorderSide(color: focusBar, width: 2.2),
+        bottom: BorderSide(color: focusBar, width: 2.2),
+      ),
+    );
+  } else if (isHighlighted) {
+    return BoxDecoration(
+      color: palette.ayahHighlightBg,
+      borderRadius: BorderRadius.circular(6),
+    );
+  } else if (isBookmarked) {
+    return BoxDecoration(
+      color: bookmarkBg,
+      borderRadius: BorderRadius.circular(6),
+      border: Border(
+        bottom: BorderSide(color: bookmarkBar, width: 2.2),
+        top: isFavorite
+            ? BorderSide(color: favoriteBar, width: 2.0)
+            : BorderSide.none,
+      ),
+    );
+  } else if (isFavorite) {
+    return BoxDecoration(
+      color: favoriteBg,
+      borderRadius: BorderRadius.circular(6),
+      border: Border(
+        bottom: BorderSide(color: favoriteBar, width: 2.0),
+      ),
+    );
+  }
+  return null;
 }
 
 class _FixedAyahLineWidget extends StatelessWidget {

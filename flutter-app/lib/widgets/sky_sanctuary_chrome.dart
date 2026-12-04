@@ -425,8 +425,8 @@ class SkyHeroStatPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = SkySanctuaryPalette.of(context);
     return Container(
-      constraints: const BoxConstraints(minHeight: 42),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
       decoration: BoxDecoration(
         color: p.heroPillBg,
         borderRadius: BorderRadius.circular(14),
@@ -444,7 +444,7 @@ class SkyHeroStatPill extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, size: 15, color: p.heroPillIconTint),
-          const SizedBox(width: 6),
+          const SizedBox(width: 5),
           Flexible(
             child: Text(
               text,
@@ -454,7 +454,7 @@ class SkyHeroStatPill extends StatelessWidget {
               style: TextStyle(
                 fontFamily: 'Cairo',
                 fontWeight: FontWeight.bold,
-                fontSize: 12,
+                fontSize: 11.5,
                 height: 1.35,
                 color: p.heroPillText,
               ),
@@ -709,7 +709,8 @@ class SkySegmentedTabBar extends StatelessWidget {
                 final useEqualRow = tabs.length <= 4 &&
                     constraints.maxWidth >= 260 &&
                     textScale <= 1.35;
-                final compactTabs = tabs.length >= 4;
+                final compactTabs = tabs.length >= 3;
+                final denseTabs = tabs.length >= 4;
                 const spacing = 4.0;
 
                 Widget buildTabPill(int index) {
@@ -724,8 +725,8 @@ class SkySegmentedTabBar extends StatelessWidget {
                       child: Container(
                         constraints: const BoxConstraints(minHeight: 46),
                         padding: EdgeInsets.symmetric(
-                          horizontal: compactTabs ? 4 : 10,
-                          vertical: 9,
+                          horizontal: denseTabs ? 4 : (compactTabs ? 5 : 10),
+                          vertical: 8,
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
@@ -742,7 +743,7 @@ class SkySegmentedTabBar extends StatelessWidget {
                           children: [
                             Icon(
                               spec.icon,
-                              size: compactTabs ? 15 : 16,
+                              size: compactTabs ? 14 : 16,
                               color: isSelected
                                   ? Colors.white
                                   : p.sapphireDeepAccent,
@@ -751,16 +752,15 @@ class SkySegmentedTabBar extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 spec.title,
-                                maxLines: 1,
-                                softWrap: false,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                softWrap: true,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: 'Cairo',
                                   fontWeight: isSelected
                                       ? FontWeight.bold
                                       : FontWeight.w600,
-                                  fontSize: compactTabs ? 11.5 : 12.5,
+                                  fontSize: compactTabs ? 10.5 : 12.0,
                                   height: 1.25,
                                   color:
                                       isSelected ? Colors.white : p.inkPrimary,

@@ -15,7 +15,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -87,7 +87,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -99,7 +98,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -109,6 +107,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -385,7 +384,6 @@ fun MushafReaderScreen(
                 val pageHeightPx = with(density) { pageHeightDp.toPx() }
                 val spacingPx = with(density) { 6.dp.toPx() }
                 val effectiveScale = settings.pageScale.coerceIn(0.85f, 1.6f)
-                var horizontalPanPx by remember(effectiveScale) { mutableFloatStateOf(0f) }
 
                 // Unified deterministic jump directly to the target Page & exact Ayah line,
                 // keeping top-of-page lines (0..4) clear below the floating Top Toolbar and
@@ -418,6 +416,7 @@ fun MushafReaderScreen(
                         pageHeightPx = pageHeightPx,
                         spacingPx = spacingPx,
                         isOpeningSpread = fixedPage.isOpeningSpread,
+                        textScale = effectiveScale,
                     )
                     listState.scrollToItem(scrollIdx, scrollOffset)
                     hasCompletedInitialScroll = true
@@ -464,6 +463,7 @@ fun MushafReaderScreen(
                         pageHeightPx = pageHeightPx,
                         spacingPx = spacingPx,
                         isOpeningSpread = fixedPage.isOpeningSpread,
+                        textScale = effectiveScale,
                     )
 
                     val distance = abs(scrollIdx - listState.firstVisibleItemIndex)
@@ -482,24 +482,6 @@ fun MushafReaderScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .clipToBounds()
-                        .then(
-                            if (effectiveScale > 1.05f) {
-                                Modifier.pointerInput(effectiveScale) {
-                                    detectHorizontalDragGestures { change, dragAmount ->
-                                        change.consume()
-                                        val maxPan = (size.width * (effectiveScale - 1f)) / 2f
-                                        horizontalPanPx = (horizontalPanPx + dragAmount).coerceIn(-maxPan, maxPan)
-                                    }
-                                }
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .graphicsLayer {
-                            scaleX = effectiveScale
-                            scaleY = effectiveScale
-                            translationX = horizontalPanPx
-                        }
                         .testTag("mushaf_continuous_list"),
                 ) {
                     items(
@@ -525,6 +507,8 @@ fun MushafReaderScreen(
                             favoriteAyahKeys = favoriteAyahKeys,
                             hifzMarkedAyahKeys = emptySet(),
                             qcfFontRevision = qcfFontRevision,
+                            textScale = effectiveScale,
+                            referencePageHeight = pageHeightDp,
                             onToggleToolbar = { toolbarVisible = !toolbarVisible },
                             onOpenAyahMenu = { ayah ->
                                 focusedAyahKey = ayah.surahNumber to ayah.ayahNumber
@@ -536,7 +520,13 @@ fun MushafReaderScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .widthIn(max = 660.dp)
-                                .height(pageHeightDp),
+                                .then(
+                                    if (effectiveScale > 1.03f) {
+                                        Modifier.heightIn(min = pageHeightDp)
+                                    } else {
+                                        Modifier.height(pageHeightDp)
+                                    },
+                                ),
                         )
                     }
                 }
@@ -845,10 +835,13 @@ private fun MushafFixedSinglePageView(
     favoriteAyahKeys: Set<Pair<Int, Int>>,
     hifzMarkedAyahKeys: Set<Pair<Int, Int>>,
     qcfFontRevision: Int,
+    textScale: Float,
+    referencePageHeight: Dp,
     onToggleToolbar: () -> Unit,
     onOpenAyahMenu: (Ayah) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val expandToContent = textScale > 1.03f
     Box(
         modifier = modifier.pointerInput(page.pageNumber) {
             detectTapGestures(onTap = { onToggleToolbar() })
@@ -860,7 +853,8 @@ private fun MushafFixedSinglePageView(
             juzNumber = page.juzNumber,
             hizbQuarter = page.hizbQuarter,
             showOrnaments = showOrnaments,
-            modifier = Modifier.fillMaxSize(),
+            expandToContent = expandToContent,
+            modifier = if (expandToContent) Modifier.fillMaxWidth() else Modifier.fillMaxSize(),
         ) {
             MushafPageRenderer(
                 fixedPage = fixedPage,
@@ -876,6 +870,8 @@ private fun MushafFixedSinglePageView(
                 favoriteAyahKeys = favoriteAyahKeys,
                 hifzMarkedAyahKeys = hifzMarkedAyahKeys,
                 fontRevision = qcfFontRevision,
+                textScale = textScale,
+                referencePageHeight = referencePageHeight,
                 onWordTapped = { word ->
                     if (word.isAyahEnd) {
                         val ayah = ayahsByKey[word.surahNumber to word.ayahNumber]
@@ -1050,9 +1046,9 @@ private fun MushafTopToolbar(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "صفحة ${TajweedEngine.toArabicDigits(pageNumber)} • الجزء ${TajweedEngine.toArabicDigits(juzNumber)} (اضغط للانتقال)",
+                            text = "صفحة ${TajweedEngine.toArabicDigits(pageNumber)} • الجزء ${TajweedEngine.toArabicDigits(juzNumber)} (للانتقال)",
                             fontFamily = CairoFontFamily,
-                            fontSize = 10.5.sp,
+                            fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = accentColor,
                             maxLines = 1,
@@ -1332,10 +1328,18 @@ internal fun computeAyahViewportTarget(
     pageHeightPx: Float,
     spacingPx: Float,
     isOpeningSpread: Boolean,
+    textScale: Float = 1.0f,
 ): Pair<Int, Int> {
     val targetPageIdx = (pageNumber - 1).coerceIn(0, QuranRepository.TOTAL_PAGES - 1)
     if (isOpeningSpread) {
         return targetPageIdx to 0
+    }
+    if (textScale > 1.03f) {
+        if (firstLineIdx <= 3) return targetPageIdx to 0
+        val estPageHeight = pageHeightPx * textScale * 0.85f
+        val lineFrac = (firstLineIdx.toFloat() / 15f).coerceIn(0f, 1f)
+        val offset = ((lineFrac - 0.18f) * estPageHeight).toInt().coerceAtLeast(0)
+        return targetPageIdx to offset
     }
     if (firstLineIdx <= 4 && targetPageIdx > 0) {
         val prevOffset = (pageHeightPx + spacingPx - pageHeightPx * 0.17f).toInt().coerceAtLeast(0)

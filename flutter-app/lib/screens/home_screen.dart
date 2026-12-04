@@ -461,7 +461,7 @@ class _HomeTopBrandHeader extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'الإصدار ٣.٦٠.٠ • مصحف المدينة المنورة',
+                      'مصحف المدينة المنورة',
                       maxLines: 2,
                       softWrap: true,
                       style: TextStyle(
@@ -1379,12 +1379,12 @@ class _HomeOfflineIntegrityPill extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.cloud_done_rounded,
+          Icon(Icons.menu_book_rounded,
               size: 18, color: palette.sapphireIconTint),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'يعمل بالكامل دون إنترنت • ٦٠٤ صفحات • ٦٬٢٣٦ آية • دون تتبع',
+              '٦٠٤ صفحات • ٦٬٢٣٦ آية • دون تتبع',
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
