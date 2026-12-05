@@ -7,7 +7,8 @@ import '../models/quran_models.dart';
 import '../theme/mushaf_theme.dart';
 import '../widgets/downloads_hub_artwork.dart';
 import '../widgets/noor_quran_audio_player.dart';
-import '../widgets/sky_sanctuary_chrome.dart' show applyOptionalColorFilter;
+import '../widgets/sky_sanctuary_chrome.dart'
+    show applyOptionalColorFilter, SkySanctuarySectionHeader, SkySanctuaryTokens;
 
 class DownloadsScreen extends StatefulWidget {
   const DownloadsScreen({
@@ -404,79 +405,96 @@ class _DownloadsScreenState extends State<DownloadsScreen> {
                                 padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 0),
                                 child: Column(
                                   children: [
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: Stack(
-                                        children: [
-                                          Align(
-                                            alignment: AlignmentDirectional.topStart,
-                                            child: Material(
-                                              color: p.frostedButtonBg,
-                                              shape: CircleBorder(
-                                                side: BorderSide(color: p.frostedButtonBorder),
-                                              ),
-                                              elevation: 2,
-                                              child: InkWell(
-                                                customBorder: const CircleBorder(),
-                                                onTap: () => Navigator.of(context).pop(),
-                                                child: SizedBox(
-                                                  width: 48,
-                                                  height: 48,
-                                                  child: Icon(
-                                                    Icons.arrow_back_rounded,
-                                                    color: p.inkPrimary,
-                                                  ),
-                                                ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      children: [
+                                        Material(
+                                          color: p.frostedButtonBg,
+                                          shape: CircleBorder(
+                                            side: BorderSide(color: p.frostedButtonBorder),
+                                          ),
+                                          elevation: 2,
+                                          child: InkWell(
+                                            customBorder: const CircleBorder(),
+                                            onTap: () => Navigator.of(context).pop(),
+                                            child: SizedBox(
+                                              width: 48,
+                                              height: 48,
+                                              child: Icon(
+                                                Icons.arrow_back_rounded,
+                                                color: p.inkPrimary,
                                               ),
                                             ),
                                           ),
-                                          Center(
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 44,
-                                                left: 16,
-                                                right: 16,
-                                              ),
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    'مركز التحميلات',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontWeight: FontWeight.w800,
-                                                      fontSize: 24,
-                                                      height: 1.25,
-                                                      color: p.inkPrimary,
-                                                    ),
-                                                  ),
-                                                  Text(
-                                                    'دون إنترنت',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontWeight: FontWeight.w600,
-                                                      fontSize: 15,
-                                                      color: p.inkSubtitle,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(height: 4),
-                                                  GoldRosetteOrnamentDivider(
-                                                    width: 148,
-                                                    goldColor: p.goldOrnament,
-                                                  ),
-                                                ],
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: SkySanctuaryTokens.maxContentWidth,
+                                      ),
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: p.headerBottomFade.withValues(
+                                            alpha: p.isDark ? 0.62 : 0.58,
+                                          ),
+                                          borderRadius: BorderRadius.circular(18),
+                                          border: Border.all(
+                                            color: p.frostedButtonBorder.withValues(alpha: 0.6),
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              'مركز التحميلات',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontFamily: 'Cairo',
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 23,
+                                                height: 1.3,
+                                                color: p.inkPrimary,
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                            Text(
+                                              'دون إنترنت',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontFamily: 'Cairo',
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14.5,
+                                                color: p.inkSubtitle,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            GoldRosetteOrnamentDivider(
+                                              width: 148,
+                                              goldColor: p.goldOrnament,
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 14),
                                     ConstrainedBox(
-                                      constraints: const BoxConstraints(maxWidth: 680),
-                                      child: _DownloadsHubHeaderStrip(
-                                        liveQcfCount: liveQcfCount,
-                                        totalBytesText: totalBytesText,
+                                      constraints: const BoxConstraints(
+                                        maxWidth: SkySanctuaryTokens.maxContentWidth,
+                                      ),
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: _DownloadsHubHeaderStrip(
+                                          liveQcfCount: liveQcfCount,
+                                          totalBytesText: totalBytesText,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -1996,123 +2014,10 @@ class _DownloadsSectionSkyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = SkySanctuaryPalette.of(context);
-    final mode = readingThemeModeOf(context);
-    final topPadding = MediaQuery.of(context).padding.top;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 176),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (bounds) => const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.0, 0.65, 1.0],
-                      colors: [Colors.black, Colors.black, Colors.transparent],
-                    ).createShader(bounds),
-                    child: Opacity(
-                      opacity: p.headerImageAlpha,
-                      child: applyOptionalColorFilter(
-                        GlobalThemeManager.headerColorFilter(mode),
-                        Image.asset(
-                          'assets/images/downloads_header.png',
-                          fit: BoxFit.cover,
-                          alignment: Alignment.topCenter,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (p.headerScrimColor.a > 0)
-                    ColoredBox(color: p.headerScrimColor),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: const [0.65, 1.0],
-                        colors: [Colors.transparent, p.headerBottomFade],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 10),
-            child: Stack(
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: Material(
-                    color: p.frostedButtonBg,
-                    shape: CircleBorder(
-                      side: BorderSide(color: p.frostedButtonBorder),
-                    ),
-                    elevation: 2,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onBack,
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: Icon(
-                          Icons.arrow_back_rounded,
-                          color: p.inkPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      top: 40,
-                      left: 16,
-                      right: 16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 22,
-                            height: 1.25,
-                            color: p.inkPrimary,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13.5,
-                            color: p.inkSubtitle,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        GoldRosetteOrnamentDivider(
-                          width: 136,
-                          goldColor: p.goldOrnament,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return SkySanctuarySectionHeader(
+      title: title,
+      subtitle: subtitle,
+      onBack: onBack,
     );
   }
 }
@@ -2371,10 +2276,14 @@ class _FeaturedMushafHubCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      runAlignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
                       _HubInlineStatPill(
                         text: '${TajweedEngine.toArabicDigits(liveQcfCount)} / ٦٠٤',
                         icon: Icons.description_rounded,
@@ -2402,7 +2311,8 @@ class _FeaturedMushafHubCard extends StatelessWidget {
                         iconTint: p.heroPillIconTint,
                         hasShadow: true,
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Align(
@@ -2563,10 +2473,14 @@ class _AudioRecitersHubCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              runAlignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
               _HubInlineStatPill(
                 text: downloadedAyahsText,
                 icon: Icons.person_outline_rounded,
@@ -2594,7 +2508,8 @@ class _AudioRecitersHubCard extends StatelessWidget {
                 iconTint: p.sapphireDeepAccent,
                 hasShadow: false,
               ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Align(

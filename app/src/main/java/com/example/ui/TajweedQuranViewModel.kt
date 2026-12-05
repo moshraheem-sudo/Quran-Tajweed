@@ -47,6 +47,7 @@ import com.example.qurancore.model.Surah
 import com.example.qurancore.model.TajweedFamily
 import com.example.qurancore.model.TajweedRule
 import com.example.qurancore.model.VerseCardShareConfig
+import com.example.ui.components.collectMushafAyahTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -613,7 +614,7 @@ class TajweedQuranViewModel(application: Application) : AndroidViewModel(applica
                     ayah = ayah,
                     surah = surah,
                     tajweedEngine = quranRepository.getTajweedEngine(),
-                    config = renderConfig.copy(isDarkSurface = false),
+                    config = renderConfig.copy(enabled = false, isDarkSurface = false),
                 )
             }
             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -634,6 +635,26 @@ class TajweedQuranViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             val surah = quranRepository.getSurah(ayah.surahNumber) ?: return@launch
             val uri = withContext(Dispatchers.IO) {
+                val tokens = collectMushafAyahTokens(
+                    surahNumber = ayah.surahNumber,
+                    ayahNumber = ayah.ayahNumber,
+                    startPage = ayah.page,
+                    getFixedPage = quranRepository::getFixedPage,
+                )
+                val variant = when {
+                    shareConfig.showTajweedColors && shareConfig.theme.isDark -> QcfPaletteVariant.DARK_TAJWEED
+                    shareConfig.showTajweedColors && !shareConfig.theme.isDark -> QcfPaletteVariant.PAPER_TAJWEED
+                    !shareConfig.showTajweedColors && shareConfig.theme.isDark -> QcfPaletteVariant.DARK_CLASSIC
+                    else -> QcfPaletteVariant.PAPER_CLASSIC
+                }
+                val pages = tokens.map { it.pageNumber }.distinct()
+                val typefacesByPage = pages.associateWith { p ->
+                    qcfFontManager.loadQcfTypeface(
+                        page = p,
+                        palette = variant,
+                        allowNetworkDownload = true,
+                    )
+                }
                 AyahImageRenderer.renderLuxuryCardAndSaveShareUri(
                     context = context,
                     ayah = ayah,
@@ -641,6 +662,9 @@ class TajweedQuranViewModel(application: Application) : AndroidViewModel(applica
                     tajweedEngine = quranRepository.getTajweedEngine(),
                     tajweedConfig = renderConfig,
                     shareConfig = shareConfig,
+                    mushafTokens = tokens,
+                    typefacesByPage = typefacesByPage,
+                    ayahsByKey = quranRepository.getAyahsByKeyMap(),
                 )
             }
             val intent = Intent(Intent.ACTION_SEND).apply {

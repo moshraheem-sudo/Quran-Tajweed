@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -23,13 +24,21 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.preferences.ReadingPreferencesRepository
 import com.example.data.preferences.ReadingSettings
 import com.example.data.preferences.ReadingThemeMode
 import com.example.data.remote.AppUpdateManager
+import com.example.qurancore.engine.TajweedEngine
+import com.example.qurancore.engine.TajweedRenderConfig
+import com.example.qurancore.model.Ayah
 import com.example.qurancore.model.ReciterInfo
+import com.example.qurancore.model.Surah
+import com.example.qurancore.model.VerseCardShareConfig
+import com.example.ui.components.AyahActionBottomSheet
 import com.example.ui.components.GlobalThemeManager
+import com.example.ui.screens.DownloadsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.TajweedQuranTheme
 import kotlinx.coroutines.flow.first
@@ -229,5 +238,119 @@ class ThemeAndResponsiveUiRobolectricTest {
             useUnmergedTree = true,
         ).fetchSemanticsNodes()
         assertTrue("No visible UI node should expose the word GitHub", gitHubMatches.isEmpty())
+    }
+
+    @Test
+    fun downloadsScreen_headerCardSpansFullCardWidth() {
+        composeRule.setContent {
+            TajweedQuranTheme(themeMode = ReadingThemeMode.EMERALD_DARK) {
+                Box(modifier = Modifier.width(360.dp)) {
+                    DownloadsScreen(
+                        reciters = sampleReciters,
+                        defaultReciterId = "husary_128",
+                        surahs = emptyList(),
+                        lastReadPage = 1,
+                        downloadedRecords = emptyList(),
+                        offlineSurahCountsByReciter = emptyMap(),
+                        isFullSurahMp3Offline = { _, _ -> false },
+                        downloadProgress = null,
+                        fullAyahQuranProgress = null,
+                        cachedQcfFontCount = 604,
+                        qcfPackProgress = null,
+                        onDownloadAllQcfFonts = {},
+                        onCancelAllQcfFonts = {},
+                        onDownloadFullQuranAudio = {},
+                        onCancelFullQuranAudio = {},
+                        onDeleteAllReciterAudio = {},
+                        onDownloadSurah = { _, _ -> },
+                        onCancelDownload = {},
+                        onDeleteSurah = { _, _ -> },
+                        onPlaySurah = { _, _ -> },
+                        onOpenMushafPage = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+
+        val headerCard = composeRule.onNodeWithTag("downloads_header_card", useUnmergedTree = true)
+        val hubStrip = composeRule.onNodeWithTag("downloads_hub_strip", useUnmergedTree = true)
+        headerCard.assertIsDisplayed()
+        hubStrip.assertIsDisplayed()
+        composeRule.onNodeWithText("مركز التحميلات", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("دون إنترنت", useUnmergedTree = true).assertIsDisplayed()
+        val headerWidth = headerCard.getBoundsInRoot().width
+        val stripWidth = hubStrip.getBoundsInRoot().width
+        assertEquals(
+            "Expected Downloads header card width ($headerWidth) to match hub card width ($stripWidth)",
+            stripWidth.value,
+            headerWidth.value,
+            1.0f,
+        )
+    }
+
+    @Test
+    fun verseShareStudio_defaultsToFullMushafAndCompactActionLabel() {
+        val defaultShareCfg = VerseCardShareConfig()
+        assertFalse(
+            "Verse share image must default to Full Mushaf mode (no colored Tajweed rules)",
+            defaultShareCfg.showTajweedColors,
+        )
+
+        val sampleAyah = Ayah(
+            globalId = 1821,
+            surahNumber = 15,
+            ayahNumber = 19,
+            page = 263,
+            juz = 14,
+            hizbQuarter = 53,
+            hasSajda = false,
+            uthmaniText = "وَٱلْأَرْضَ مَدَدْنَٰهَا وَأَلْقَيْنَا فِيهَا رَوَٰسِىَ وَأَنۢبَتْنَا فِيهَا مِن كُلِّ شَىْءٍ مَّوْزُونٍ",
+            tajweedSpans = emptyList(),
+        )
+        val sampleSurah = Surah(
+            number = 15,
+            name = "سُورَةُ الحِجْرِ",
+            englishName = "Al-Hijr",
+            englishNameTranslation = "The Rocky Tract",
+            revelationType = "Meccan",
+            ayahCount = 99,
+            startPage = 262,
+            endPage = 267,
+            hasBasmalah = true,
+        )
+        val engine = TajweedEngine(emptyList())
+
+        composeRule.setContent {
+            TajweedQuranTheme(themeMode = ReadingThemeMode.EMERALD_DARK) {
+                AyahActionBottomSheet(
+                    ayah = sampleAyah,
+                    surah = sampleSurah,
+                    isFavorite = false,
+                    isBookmarked = false,
+                    tajweedEngine = engine,
+                    renderConfig = TajweedRenderConfig(
+                        enabled = false,
+                        baseTextColor = Color.White,
+                        ayahNumberColor = Color.Yellow,
+                    ),
+                    onPlayAyah = {},
+                    onRepeatAyah = {},
+                    onCopyAyah = {},
+                    onShareText = {},
+                    onShareImage = {},
+                    onShareAudio = {},
+                    onToggleFavorite = {},
+                    onSaveBookmark = {},
+                    onInspectRule = {},
+                    onDismiss = {},
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("ayah_action_share_image", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("مشاركة صورة", useUnmergedTree = true).assertIsDisplayed()
     }
 }

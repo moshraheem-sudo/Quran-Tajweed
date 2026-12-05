@@ -5,8 +5,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.net.Uri
 import android.text.Layout
+import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.StaticLayout
@@ -18,9 +20,14 @@ import com.example.R
 import com.example.qurancore.engine.TajweedEngine
 import com.example.qurancore.engine.TajweedRenderConfig
 import com.example.qurancore.model.Ayah
+import com.example.qurancore.model.MushafWord
 import com.example.qurancore.model.Surah
+import com.example.qurancore.renderer.buildOfflineWordTajweedSpannable
+import com.example.qurancore.renderer.drawOfflineAyahMedallion
+import com.example.ui.components.MushafAyahWordToken
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.min
 
 /**
  * Renders a shareable Ayah card Bitmap directly from the real Uthmani Quran text, bundled
@@ -139,7 +146,7 @@ object AyahImageRenderer {
             typeface = uiTypeface
         }
         canvas.drawText(
-            "صوت القرءان • الجزء ${TajweedEngine.toArabicDigits(ayah.juz)} • صفحة ${TajweedEngine.toArabicDigits(ayah.page)}",
+            "صوت القرآن • الجزء ${TajweedEngine.toArabicDigits(ayah.juz)} • صفحة ${TajweedEngine.toArabicDigits(ayah.page)}",
             width / 2f,
             height - 76f,
             footerPaint,
@@ -171,6 +178,9 @@ object AyahImageRenderer {
         tajweedEngine: TajweedEngine,
         tajweedConfig: TajweedRenderConfig,
         shareConfig: com.example.qurancore.model.VerseCardShareConfig,
+        mushafTokens: List<MushafAyahWordToken> = emptyList(),
+        typefacesByPage: Map<Int, Typeface?> = emptyMap(),
+        ayahsByKey: Map<Pair<Int, Int>, Ayah> = emptyMap(),
     ): Uri {
         val theme = shareConfig.theme
         val ratio = shareConfig.aspectRatio.ratio
@@ -183,6 +193,7 @@ object AyahImageRenderer {
 
         val quranTypeface = ResourcesCompat.getFont(context, R.font.kfgqpc_uthmanic_hafs)
             ?: ResourcesCompat.getFont(context, R.font.amiri_quran)
+            ?: Typeface.DEFAULT
         val amiriTypeface = ResourcesCompat.getFont(context, R.font.amiri_quran) ?: quranTypeface
         val uiTypeface = ResourcesCompat.getFont(context, R.font.cairo)
 
@@ -197,16 +208,6 @@ object AyahImageRenderer {
             enabled = shareConfig.showTajweedColors,
             isDarkSurface = theme.isDark,
         )
-        val spannable = buildAyahSpannableWithMedallion(
-            ayah = ayah,
-            tajweedEngine = tajweedEngine,
-            config = activeCfg,
-            uiTypeface = uiTypeface,
-            ringColorArgb = theme.goldColor.toArgbInt(),
-            textColorArgb = theme.textColor.toArgbInt(),
-            roseColorArgb = if (theme.isDark) 0xFFE36B8B.toInt() else 0xFFD52B5E.toInt(),
-        )
-
         val scaleFactor = (shareConfig.fontSizeSp / 22f).coerceIn(0.75f, 1.55f)
         val basmalaBlockH = if (shareConfig.showBasmala && surah.number != 9) 88f else 0f
         val sadaqaBlockH = if (shareConfig.showSadaqallah) 78f else 0f
@@ -222,26 +223,109 @@ object AyahImageRenderer {
                 .coerceAtLeast(180f)
         } else Float.MAX_VALUE
 
-        // Auto-fit Ayah typography cleanly inside fixed ratios so the aspect ratio stays exact and no text clips
-        var currentTextSize = (if (isWide) 64f else 56f) * scaleFactor
-        var staticLayout: StaticLayout
-        while (true) {
-            val ayahTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = theme.textColor.toArgbInt()
-                textSize = currentTextSize
-                typeface = quranTypeface
+        val useMushafTokens = mushafTokens.isNotEmpty()
+        var mushafRows: List<List<ExportMeasuredToken>> = emptyList()
+        var mushafTextSizePx = (if (isWide) 70f else 62f) * scaleFactor
+        var mushafRowHeightPx = mushafTextSizePx * 1.78f
+        var staticLayout: StaticLayout? = null
+
+        if (useMushafTokens) {
+            val contentWidthF = contentWidth.toFloat().coerceAtLeast(1f)
+            while (true) {
+                val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = mushafTextSizePx
+                    isSubpixelText = true
+                }
+                val measured = mushafTokens.map { token ->
+                    val qcfTf = typefacesByPage[token.pageNumber]
+                    val usingQcf = qcfTf != null
+                    measurePaint.typeface = qcfTf ?: quranTypeface
+                    val wPx = if (usingQcf) {
+                        measurePaint.measureText(token.word.glyphCodeV2)
+                    } else if (token.word.isAyahEnd) {
+                        mushafTextSizePx * 1.10f
+                    } else {
+                        measurePaint.measureText(token.word.textUthmani)
+                    }
+                    val gapAfter = if (usingQcf) mushafTextSizePx * 0.10f else mushafTextSizePx * 0.22f
+                    val spannableWord = if (!usingQcf && activeCfg.enabled && !token.word.isAyahEnd) {
+                        buildOfflineWordTajweedSpannable(
+                            word = token.word,
+                            ayahsByKey = ayahsByKey,
+                            tajweedEngine = tajweedEngine,
+                            config = activeCfg,
+                        )
+                    } else {
+                        null
+                    }
+                    ExportMeasuredToken(
+                        word = token.word,
+                        qcfTypeface = qcfTf,
+                        widthPx = wPx.coerceAtLeast(1f),
+                        gapAfterPx = gapAfter,
+                        fallbackSpannable = spannableWord,
+                    )
+                }
+
+                val rows = mutableListOf<List<ExportMeasuredToken>>()
+                var currentRow = mutableListOf<ExportMeasuredToken>()
+                var currentRowWidth = 0f
+                for (item in measured) {
+                    val extraGap = if (currentRow.isEmpty()) 0f else currentRow.last().gapAfterPx
+                    val projected = currentRowWidth + extraGap + item.widthPx
+                    if (currentRow.isNotEmpty() && projected > contentWidthF) {
+                        rows.add(currentRow)
+                        currentRow = mutableListOf(item)
+                        currentRowWidth = item.widthPx
+                    } else {
+                        currentRow.add(item)
+                        currentRowWidth = projected
+                    }
+                }
+                if (currentRow.isNotEmpty()) rows.add(currentRow)
+
+                val rowH = mushafTextSizePx * 1.78f
+                mushafRows = rows
+                mushafRowHeightPx = rowH
+                if (rows.size * rowH <= maxAyahHeight || mushafTextSizePx <= 28f) break
+                mushafTextSizePx -= 3f
             }
-            staticLayout = StaticLayout.Builder
-                .obtain(spannable, 0, spannable.length, ayahTextPaint, contentWidth)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setLineSpacing(20f, 1.24f)
-                .setIncludePad(true)
-                .build()
-            if (staticLayout.height <= maxAyahHeight || currentTextSize <= 28f) break
-            currentTextSize -= 3f
+        } else {
+            val spannable = buildAyahSpannableWithMedallion(
+                ayah = ayah,
+                tajweedEngine = tajweedEngine,
+                config = activeCfg,
+                uiTypeface = uiTypeface,
+                ringColorArgb = theme.goldColor.toArgbInt(),
+                textColorArgb = theme.textColor.toArgbInt(),
+                roseColorArgb = if (theme.isDark) 0xFFE36B8B.toInt() else 0xFFD52B5E.toInt(),
+            )
+            var currentTextSize = (if (isWide) 64f else 56f) * scaleFactor
+            while (true) {
+                val ayahTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = theme.textColor.toArgbInt()
+                    textSize = currentTextSize
+                    typeface = quranTypeface
+                }
+                val built = StaticLayout.Builder
+                    .obtain(spannable, 0, spannable.length, ayahTextPaint, contentWidth)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setLineSpacing(20f, 1.24f)
+                    .setIncludePad(true)
+                    .build()
+                staticLayout = built
+                if (built.height <= maxAyahHeight || currentTextSize <= 28f) break
+                currentTextSize -= 3f
+            }
         }
 
-        val naturalHeight = (headerBlockH + basmalaBlockH + staticLayout.height + sadaqaBlockH + footerBlockH + padding * 2f)
+        val renderedAyahHeight = if (useMushafTokens) {
+            (mushafRows.size * mushafRowHeightPx)
+        } else {
+            (staticLayout?.height ?: 0).toFloat()
+        }
+
+        val naturalHeight = (headerBlockH + basmalaBlockH + renderedAyahHeight + sadaqaBlockH + footerBlockH + padding * 2f)
             .toInt()
             .coerceAtLeast(820)
         val height = fixedHeight ?: naturalHeight
@@ -341,14 +425,84 @@ object AyahImageRenderer {
         val footerTopY = height - padding - footerBlockH
         val sadaqaTopY = if (shareConfig.showSadaqallah) footerTopY - sadaqaBlockH else footerTopY
         val ayahAreaTop = headerBottomY
-        val ayahAreaHeight = (sadaqaTopY - ayahAreaTop).coerceAtLeast(staticLayout.height.toFloat())
-        val ayahY = ayahAreaTop + ((ayahAreaHeight - staticLayout.height) / 2f).coerceAtLeast(0f)
+        val ayahAreaHeight = (sadaqaTopY - ayahAreaTop).coerceAtLeast(renderedAyahHeight)
+        val ayahY = ayahAreaTop + ((ayahAreaHeight - renderedAyahHeight) / 2f).coerceAtLeast(0f)
 
-        // Authentic Uthmani Ayah centered inside the unified frame
-        canvas.save()
-        canvas.translate(padding, ayahY)
-        staticLayout.draw(canvas)
-        canvas.restore()
+        // Exact Mushaf QCF V4 (or KFGQPC fallback) Ayah centered inside the unified frame
+        if (useMushafTokens) {
+            val contentWidthF = contentWidth.toFloat().coerceAtLeast(1f)
+            val baseInkArgb = theme.textColor.toArgbInt()
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = mushafTextSizePx
+                color = baseInkArgb
+                isSubpixelText = true
+            }
+            mushafRows.forEachIndexed { rowIdx, row ->
+                val rowTop = ayahY + rowIdx * mushafRowHeightPx
+                val rowCenterY = rowTop + mushafRowHeightPx / 2f
+                val rowWidth = row.indices.sumOf { idx ->
+                    val w = min(row[idx].widthPx, contentWidthF * 0.98f).toDouble()
+                    val g = if (idx < row.lastIndex) row[idx].gapAfterPx.toDouble() else 0.0
+                    w + g
+                }.toFloat()
+                var cursorRightX = padding + ((contentWidthF + rowWidth) / 2f).coerceAtMost(contentWidthF)
+
+                for (item in row) {
+                    val usingQcf = item.qcfTypeface != null
+                    paint.typeface = item.qcfTypeface ?: quranTypeface
+                    val wordScale = if (item.widthPx > contentWidthF && item.widthPx > 0f) {
+                        (contentWidthF / item.widthPx) * 0.98f
+                    } else {
+                        1f
+                    }
+                    paint.textSize = mushafTextSizePx * wordScale
+                    paint.color = baseInkArgb
+                    val drawnWidth = item.widthPx * wordScale
+                    val leftX = (cursorRightX - drawnWidth).coerceAtLeast(padding)
+                    val fm = paint.fontMetrics
+                    val baselineY = rowTop + (mushafRowHeightPx - (fm.ascent + fm.descent)) / 2f
+
+                    if (usingQcf) {
+                        canvas.drawText(item.word.glyphCodeV2, leftX, baselineY, paint)
+                    } else if (item.word.isAyahEnd) {
+                        drawOfflineAyahMedallion(
+                            native = canvas,
+                            centerX = leftX + drawnWidth / 2f,
+                            centerY = rowCenterY,
+                            radius = min(drawnWidth, mushafRowHeightPx) * 0.38f,
+                            ayahNumber = item.word.ayahNumber,
+                            isDark = theme.isDark,
+                            numberTypeface = quranTypeface,
+                        )
+                    } else {
+                        val sp = item.fallbackSpannable
+                        if (sp != null) {
+                            val layoutWidth = (drawnWidth + 12f).toInt().coerceAtLeast(1)
+                            val wordLayout = StaticLayout.Builder
+                                .obtain(sp, 0, sp.length, paint, layoutWidth)
+                                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                                .setIncludePad(false)
+                                .setMaxLines(1)
+                                .build()
+                            val lineBaseline = wordLayout.getLineBaseline(0).toFloat()
+                            canvas.save()
+                            canvas.translate(leftX, baselineY - lineBaseline)
+                            wordLayout.draw(canvas)
+                            canvas.restore()
+                        } else {
+                            canvas.drawText(item.word.textUthmani, leftX, baselineY, paint)
+                        }
+                    }
+
+                    cursorRightX = leftX - item.gapAfterPx
+                }
+            }
+        } else if (staticLayout != null) {
+            canvas.save()
+            canvas.translate(padding, ayahY)
+            staticLayout.draw(canvas)
+            canvas.restore()
+        }
 
         // Optional Sadaqallah above footer
         if (shareConfig.showSadaqallah) {
@@ -361,7 +515,7 @@ object AyahImageRenderer {
             canvas.drawText("صَدَقَ اللَّهُ العَلِيُّ العَظِيمُ", width / 2f, sadaqaTopY + 44f, sadaqaPaint)
         }
 
-        // Footer metadata ("صوت القرءان")
+        // Footer metadata ("صوت القرآن")
         val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = theme.footerColor.toArgbInt()
             textSize = if (isWide) 30f else 26f
@@ -369,7 +523,7 @@ object AyahImageRenderer {
             typeface = uiTypeface
         }
         canvas.drawText(
-            "صوت القرءان • الجزء ${TajweedEngine.toArabicDigits(ayah.juz)} • صفحة ${TajweedEngine.toArabicDigits(ayah.page)}",
+            "صوت القرآن • الجزء ${TajweedEngine.toArabicDigits(ayah.juz)} • صفحة ${TajweedEngine.toArabicDigits(ayah.page)}",
             width / 2f,
             height - 82f,
             footerPaint,
@@ -503,5 +657,13 @@ object AyahImageRenderer {
             canvas.drawText(digits, centerX, numY, numPaint)
         }
     }
+
+    private data class ExportMeasuredToken(
+        val word: MushafWord,
+        val qcfTypeface: Typeface?,
+        val widthPx: Float,
+        val gapAfterPx: Float,
+        val fallbackSpannable: SpannableString?,
+    )
 }
 

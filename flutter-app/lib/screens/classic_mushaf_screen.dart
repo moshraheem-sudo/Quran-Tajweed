@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../audio/quran_audio_manager.dart';
 import '../data/quran_repository.dart';
 import '../engine/tajweed_engine.dart';
+import '../fonts/qcf_font_manager.dart';
 import '../models/quran_models.dart';
 import '../theme/mushaf_theme.dart';
 import '../widgets/ayah_action_bottom_sheet.dart';
@@ -23,6 +24,7 @@ class ClassicMushafScreen extends StatefulWidget {
     required this.initialSurahNumber,
     required this.repository,
     required this.audioManager,
+    this.qcfFontManager,
     required this.onOpenSearch,
     required this.onOpenIndex,
     required this.onOpenSettings,
@@ -32,6 +34,7 @@ class ClassicMushafScreen extends StatefulWidget {
   final int initialSurahNumber;
   final QuranRepository repository;
   final QuranAudioManager audioManager;
+  final QcfFontManager? qcfFontManager;
   final VoidCallback onOpenSearch;
   final VoidCallback onOpenIndex;
   final VoidCallback onOpenSettings;
@@ -347,6 +350,8 @@ class _ClassicMushafScreenState extends State<ClassicMushafScreen> {
               surah: surah,
               tajweedEngine: widget.repository.tajweedEngine,
               baseRenderConfig: renderConfig,
+              repository: widget.repository,
+              qcfFontManager: widget.qcfFontManager,
               onShareAudio: () async {
                 final err = await widget.audioManager.shareAyahAudio(ayah, surah, reciter);
                 if (err != null && mounted) {

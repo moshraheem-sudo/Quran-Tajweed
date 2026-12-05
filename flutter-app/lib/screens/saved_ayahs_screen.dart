@@ -81,22 +81,23 @@ class _SavedAyahsScreenState extends State<SavedAyahsScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                          SkyHeroStatPill(
-                            text:
-                                '${TajweedEngine.toArabicDigits(widget.repository.bookmarks.length)} علامة',
-                            icon: Icons.bookmark_rounded,
-                          ),
-                          SkyHeroStatPill(
-                            text:
-                                '${TajweedEngine.toArabicDigits(widget.repository.favorites.length)} مفضلة',
-                            icon: Icons.favorite_rounded,
-                          ),
-                          SkyHeroStatPill(
-                            text:
-                                'ص ${TajweedEngine.toArabicDigits(s.lastReadPage)}',
-                            icon: Icons.history_rounded,
-                          ),
-                        ],
+                            SkyHeroStatPill(
+                              text:
+                                  '${TajweedEngine.toArabicDigits(widget.repository.bookmarks.length)} علامة',
+                              icon: Icons.bookmark_rounded,
+                            ),
+                            SkyHeroStatPill(
+                              text:
+                                  '${TajweedEngine.toArabicDigits(widget.repository.favorites.length)} مفضلة',
+                              icon: Icons.favorite_rounded,
+                            ),
+                            SkyHeroStatPill(
+                              text:
+                                  'ص ${TajweedEngine.toArabicDigits(s.lastReadPage)}',
+                              icon: Icons.history_rounded,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

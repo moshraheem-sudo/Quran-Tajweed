@@ -221,6 +221,7 @@ fun AyahActionBottomSheet(
                         icon = Icons.Filled.ContentCopy,
                         label = "نسخ الآية",
                         accent = MaterialTheme.colorScheme.primary,
+                        isCompact = true,
                         testTag = "ayah_action_copy",
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -230,8 +231,9 @@ fun AyahActionBottomSheet(
                     )
                     AyahJustifiedActionButton(
                         icon = Icons.Filled.Share,
-                        label = "مشاركة كنص",
+                        label = "مشاركة نص",
                         accent = MaterialTheme.colorScheme.primary,
+                        isCompact = true,
                         testTag = "ayah_action_share_text",
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -241,8 +243,10 @@ fun AyahActionBottomSheet(
                     )
                     AyahJustifiedActionButton(
                         icon = Icons.Filled.Image,
-                        label = "مشاركة كصورة",
+                        label = "مشاركة صورة",
                         accent = palette.goldOrnament,
+                        isCompact = true,
+                        labelFontSizeSp = 9.5f,
                         testTag = "ayah_action_share_image",
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -259,8 +263,9 @@ fun AyahActionBottomSheet(
                 ) {
                     AyahJustifiedActionButton(
                         icon = Icons.Filled.AudioFile,
-                        label = "مشاركة كصوت",
+                        label = "مشاركة صوت",
                         accent = MaterialTheme.colorScheme.primary,
+                        isCompact = true,
                         testTag = "ayah_action_share_audio",
                         modifier = Modifier.weight(1f),
                         onClick = {
@@ -272,6 +277,7 @@ fun AyahActionBottomSheet(
                         icon = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         label = if (isFavorite) "في المفضلة" else "المفضلة",
                         accent = if (isFavorite) palette.dangerRed else MaterialTheme.colorScheme.primary,
+                        isCompact = true,
                         testTag = "ayah_action_favorite",
                         modifier = Modifier.weight(1f),
                         onClick = onToggleFavorite,
@@ -281,6 +287,7 @@ fun AyahActionBottomSheet(
                         label = if (isBookmarked) "محفوظة" else "علامة مرجعية",
                         accent = palette.emeraldSuccess,
                         isPrimaryFilled = isBookmarked,
+                        isCompact = true,
                         testTag = "ayah_action_bookmark",
                         modifier = Modifier.weight(1f),
                         onClick = onSaveBookmark,
@@ -366,6 +373,8 @@ private fun AyahJustifiedActionButton(
     testTag: String,
     modifier: Modifier = Modifier,
     isPrimaryFilled: Boolean = false,
+    isCompact: Boolean = false,
+    labelFontSizeSp: Float = if (isCompact) 10.2f else 12f,
     onClick: () -> Unit,
 ) {
     val containerColor = if (isPrimaryFilled) accent else accent.copy(alpha = 0.11f)
@@ -385,7 +394,10 @@ private fun AyahJustifiedActionButton(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(
+                    horizontal = if (isCompact) 5.dp else 8.dp,
+                    vertical = if (isCompact) 8.dp else 10.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -393,19 +405,20 @@ private fun AyahJustifiedActionButton(
                 imageVector = icon,
                 contentDescription = label,
                 tint = iconTint,
-                modifier = Modifier.size(17.dp),
+                modifier = Modifier.size(if (isCompact) 15.dp else 17.dp),
             )
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(if (isCompact) 4.dp else 5.dp))
             Text(
                 text = label,
                 fontFamily = CairoFontFamily,
-                fontSize = 12.sp,
+                fontSize = labelFontSizeSp.sp,
+                lineHeight = (labelFontSizeSp + 3f).sp,
                 fontWeight = if (isPrimaryFilled) FontWeight.Bold else FontWeight.SemiBold,
                 color = contentColor,
-                maxLines = 2,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                softWrap = true,
+                softWrap = false,
             )
         }
     }

@@ -48,6 +48,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contrast
@@ -62,7 +63,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.AlertDialog
@@ -762,6 +762,10 @@ fun MushafReaderScreen(
                     surah = surah,
                     tajweedEngine = tajweedEngine,
                     baseRenderConfig = renderConfig,
+                    getFixedPage = viewModel::getFixedPage,
+                    qcfFontManager = viewModel.qcfFontManager,
+                    qcfFontRevision = qcfFontRevision,
+                    ayahsByKey = ayahsByKey,
                     onShareImage = { shareCfg ->
                         viewModel.shareAyahAsLuxuryImage(context, ayah, renderConfig, shareCfg)
                     },
@@ -1072,7 +1076,7 @@ private fun MushafTopToolbar(
                             onClick = onPickReciterClick,
                         )
                         ToolbarCircleIconChip(
-                            icon = Icons.Filled.VolumeUp,
+                            icon = Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = "تشغيل التلاوة المتواصلة",
                             tint = accentColor,
                             bgColor = pillBg,

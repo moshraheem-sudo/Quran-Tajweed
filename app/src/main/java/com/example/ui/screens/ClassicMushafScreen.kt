@@ -162,6 +162,8 @@ fun ClassicMushafScreen(
     val ayahs = remember(currentSurahNumber) {
         viewModel.getAyahsOfSurah(currentSurahNumber)
     }
+    val ayahsByKey = remember { viewModel.getAyahsByKeyMap() }
+    val qcfFontRevision by viewModel.qcfFontRevision.collectAsStateWithLifecycle()
     val bookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
     val bookmarkedKeys = remember(bookmarks) { bookmarks.map { it.surah to it.ayah }.toSet() }
     val listState = rememberLazyListState()
@@ -1054,6 +1056,10 @@ fun ClassicMushafScreen(
             surah = surah,
             tajweedEngine = tajweedEngine,
             baseRenderConfig = renderConfig,
+            getFixedPage = viewModel::getFixedPage,
+            qcfFontManager = viewModel.qcfFontManager,
+            qcfFontRevision = qcfFontRevision,
+            ayahsByKey = ayahsByKey,
             onShareImage = { cfg ->
                 viewModel.shareAyahAsLuxuryImage(context, ayah, renderConfig, cfg)
             },

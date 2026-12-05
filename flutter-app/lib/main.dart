@@ -213,6 +213,7 @@ class _TajweedQuranAppState extends State<TajweedQuranApp> {
           initialSurahNumber: _repository.settings.lastReadSurah,
           repository: _repository,
           audioManager: _audioManager,
+          qcfFontManager: _qcfFontManager,
           onOpenSearch: _openSearch,
           onOpenIndex: () => _openIndex(0),
           onOpenSettings: _openSettings,

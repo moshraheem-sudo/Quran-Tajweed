@@ -39,7 +39,7 @@ import com.example.qurancore.renderer.drawOfflineAyahMedallion
 import com.example.ui.theme.LocalMushafPalette
 import kotlin.math.min
 
-private data class MushafAyahWordToken(
+data class MushafAyahWordToken(
     val pageNumber: Int,
     val word: MushafWord,
 )
@@ -53,7 +53,7 @@ private data class MeasuredAyahWordToken(
     val fallbackSpannable: SpannableString?,
 )
 
-private fun collectMushafAyahTokens(
+fun collectMushafAyahTokens(
     surahNumber: Int,
     ayahNumber: Int,
     startPage: Int,

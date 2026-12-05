@@ -339,6 +339,6 @@ data class VerseCardShareConfig(
     val aspectRatio: CardAspectRatioOption = CardAspectRatioOption.ALL_OPTIONS.first(),
     val showBasmala: Boolean = true,
     val showSadaqallah: Boolean = true,
-    val showTajweedColors: Boolean = true,
+    val showTajweedColors: Boolean = false,
     val fontSizeSp: Float = 22f,
 )

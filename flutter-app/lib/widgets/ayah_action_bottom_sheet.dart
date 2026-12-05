@@ -250,6 +250,7 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                         icon: Icons.content_copy_rounded,
                         label: 'نسخ الآية',
                         accent: theme.colorScheme.primary,
+                        isCompact: true,
                         onTap: _copyAyah,
                       ),
                     ),
@@ -257,8 +258,9 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                     Expanded(
                       child: _JustifiedActionButton(
                         icon: Icons.share_rounded,
-                        label: 'مشاركة كنص',
+                        label: 'مشاركة نص',
                         accent: theme.colorScheme.primary,
+                        isCompact: true,
                         onTap: _shareText,
                       ),
                     ),
@@ -266,8 +268,10 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                     Expanded(
                       child: _JustifiedActionButton(
                         icon: Icons.image_rounded,
-                        label: 'مشاركة كصورة',
+                        label: 'مشاركة صورة',
                         accent: kGoldAccent,
+                        isCompact: true,
+                        labelFontSize: 9.5,
                         onTap: () {
                           if (widget.onShareImageStudio != null) {
                             Navigator.pop(context);
@@ -287,8 +291,9 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                     Expanded(
                       child: _JustifiedActionButton(
                         icon: Icons.audio_file_rounded,
-                        label: 'مشاركة كصوت',
+                        label: 'مشاركة صوت',
                         accent: theme.colorScheme.primary,
+                        isCompact: true,
                         onTap: () {
                           Navigator.pop(context);
                           widget.onShareAudio?.call();
@@ -301,6 +306,7 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                         icon: _isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                         label: _isFavorite ? 'في المفضلة' : 'المفضلة',
                         accent: _isFavorite ? const Color(0xFFC62828) : theme.colorScheme.primary,
+                        isCompact: true,
                         onTap: () {
                           setState(() => _isFavorite = !_isFavorite);
                           widget.onToggleFavorite();
@@ -316,6 +322,7 @@ class _AyahActionBottomSheetState extends State<AyahActionBottomSheet> {
                         label: _isBookmarked ? 'في العلامات' : 'علامة مرجعية',
                         accent: const Color(0xFF16876B),
                         isPrimaryFilled: _isBookmarked,
+                        isCompact: true,
                         onTap: () {
                           setState(() => _isBookmarked = !_isBookmarked);
                           widget.onSaveBookmark();
@@ -415,6 +422,8 @@ class _JustifiedActionButton extends StatelessWidget {
     required this.accent,
     required this.onTap,
     this.isPrimaryFilled = false,
+    this.isCompact = false,
+    this.labelFontSize,
   });
 
   final IconData icon;
@@ -422,12 +431,15 @@ class _JustifiedActionButton extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
   final bool isPrimaryFilled;
+  final bool isCompact;
+  final double? labelFontSize;
 
   @override
   Widget build(BuildContext context) {
     final bg = isPrimaryFilled ? accent : accent.withValues(alpha: 0.11);
     final fg = isPrimaryFilled ? Colors.white : Theme.of(context).colorScheme.onSurface;
     final iconColor = isPrimaryFilled ? Colors.white : accent;
+    final resolvedFontSize = labelFontSize ?? (isCompact ? 10.2 : 12.0);
 
     return Material(
       color: bg,
@@ -437,7 +449,10 @@ class _JustifiedActionButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 5 : 8,
+            vertical: isCompact ? 8 : 10,
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -447,17 +462,18 @@ class _JustifiedActionButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 17, color: iconColor),
-              const SizedBox(width: 5),
+              Icon(icon, size: isCompact ? 15 : 17, color: iconColor),
+              SizedBox(width: isCompact ? 4 : 5),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
+                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Cairo',
-                    fontSize: 12,
+                    fontSize: resolvedFontSize,
                     fontWeight: isPrimaryFilled ? FontWeight.bold : FontWeight.w600,
                     color: fg,
                   ),

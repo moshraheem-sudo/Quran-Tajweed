@@ -624,7 +624,8 @@ TextSpan buildOfflineMushafWordSpan({
   required MushafWord word,
   required String fontFamily,
   required double fontSize,
-  required MushafPalette palette,
+  MushafPalette? palette,
+  Color? overrideTextColor,
   required Map<String, Ayah> ayahsByKey,
   required TajweedEngine tajweedEngine,
   required TajweedRenderConfig renderConfig,
@@ -633,7 +634,7 @@ TextSpan buildOfflineMushafWordSpan({
   final baseStyle = TextStyle(
     fontFamily: fontFamily,
     fontSize: fontSize,
-    color: palette.textPrimary,
+    color: overrideTextColor ?? palette?.textPrimary ?? renderConfig.baseTextColor,
     height: height,
   );
   if (!renderConfig.enabled) {

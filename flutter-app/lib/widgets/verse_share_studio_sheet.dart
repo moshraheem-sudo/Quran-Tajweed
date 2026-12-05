@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../data/quran_repository.dart';
 import '../engine/tajweed_engine.dart';
+import '../fonts/qcf_font_manager.dart';
 import '../models/noor_feature_models.dart';
 import '../models/quran_models.dart';
 import '../theme/mushaf_theme.dart';
 import 'ayah_uthmani_text.dart';
+import 'mushaf_page_renderer.dart';
 
 /// Interactive Luxury Verse Share Studio (1:1 parity with Android VerseShareStudioSheet.kt
 /// & Noor Al-Atra QuranVerseShareSheet):
@@ -26,6 +29,8 @@ class VerseShareStudioSheet extends StatefulWidget {
     required this.tajweedEngine,
     required this.baseRenderConfig,
     required this.onShareAudio,
+    this.repository,
+    this.qcfFontManager,
   });
 
   final Ayah ayah;
@@ -33,6 +38,8 @@ class VerseShareStudioSheet extends StatefulWidget {
   final TajweedEngine tajweedEngine;
   final TajweedRenderConfig baseRenderConfig;
   final Future<void> Function() onShareAudio;
+  final QuranRepository? repository;
+  final QcfFontManager? qcfFontManager;
 
   @override
   State<VerseShareStudioSheet> createState() => _VerseShareStudioSheetState();
@@ -44,9 +51,61 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
   CardAspectRatioOption _selectedRatio = CardAspectRatioOption.auto;
   bool _showBasmala = true;
   bool _showSadaqallah = true;
-  bool _useTajweedColors = true;
+  bool _useTajweedColors = false;
   double _fontSize = 23.0;
   bool _exporting = false;
+  List<({int pageNumber, MushafWord word})> _mushafTokens = const [];
+
+  QcfPaletteVariant get _paletteVariant {
+    if (_useTajweedColors && _selectedTheme.isDark) {
+      return QcfPaletteVariant.darkTajweed;
+    } else if (_useTajweedColors && !_selectedTheme.isDark) {
+      return QcfPaletteVariant.paperTajweed;
+    } else if (!_useTajweedColors && _selectedTheme.isDark) {
+      return QcfPaletteVariant.darkClassic;
+    } else {
+      return QcfPaletteVariant.paperClassic;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveTokensAndLoadFonts();
+  }
+
+  void _resolveTokensAndLoadFonts() {
+    final repo = widget.repository;
+    if (repo != null) {
+      final firstPage = widget.ayah.page.clamp(1, QuranRepository.totalPages);
+      final lastCandidate = math.min(QuranRepository.totalPages, firstPage + 2);
+      final collected = <({int pageNumber, MushafWord word})>[];
+      for (int pageNum = firstPage; pageNum <= lastCandidate; pageNum++) {
+        final fixed = repo.getFixedPage(pageNum);
+        for (final line in fixed.lines) {
+          for (final word in line.words) {
+            if (word.surahNumber == widget.ayah.surahNumber &&
+                word.ayahNumber == widget.ayah.ayahNumber) {
+              collected.add((pageNumber: pageNum, word: word));
+            }
+          }
+        }
+        if (collected.any((t) => t.word.isAyahEnd)) break;
+      }
+      _mushafTokens = collected;
+    }
+    _ensureStudioFontsLoaded();
+  }
+
+  void _ensureStudioFontsLoaded() {
+    final fontMgr = widget.qcfFontManager;
+    if (fontMgr == null || _mushafTokens.isEmpty) return;
+    final variant = _paletteVariant;
+    final pages = _mushafTokens.map((t) => t.pageNumber).toSet();
+    for (final p in pages) {
+      fontMgr.loadQcfFontFamily(p, variant);
+    }
+  }
 
   Future<void> _exportAndSharePng() async {
     if (_exporting) return;
@@ -118,19 +177,76 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
             ? 24.0
             : (20.0 * widthScale).clamp(14.0, 24.0);
 
-    final ayahRichText = UthmaniAyahWithMedallion(
-      ayahText: widget.ayah.uthmaniText,
-      ayahNumber: widget.ayah.ayahNumber,
-      ayah: widget.ayah,
-      tajweedEngine: widget.tajweedEngine,
-      renderConfig: previewConfig,
-      hasSajda: widget.ayah.hasSajda,
-      fontSize: effectiveFontSize,
-      lineHeight: isWide ? 1.55 : 1.82,
-      textColor: _selectedTheme.textColor,
-      medallionTint: _selectedTheme.accentColor,
-      textAlign: TextAlign.center,
-    );
+    final Widget ayahWidget;
+    final fontMgr = widget.qcfFontManager;
+    final repo = widget.repository;
+    if (_mushafTokens.isNotEmpty && fontMgr != null && repo != null) {
+      final variant = _paletteVariant;
+      ayahWidget = ListenableBuilder(
+        listenable: fontMgr,
+        builder: (context, _) {
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: Wrap(
+              textDirection: TextDirection.rtl,
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: effectiveFontSize * 0.14,
+              runSpacing: effectiveFontSize * (isWide ? 0.28 : 0.42),
+              children: _mushafTokens.map((token) {
+                final qcfFamily = fontMgr.getLoadedFontFamily(token.pageNumber, variant);
+                if (qcfFamily != null) {
+                  return Text(
+                    token.word.glyphCodeV2,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      fontFamily: qcfFamily,
+                      fontSize: effectiveFontSize * 1.12,
+                      color: _selectedTheme.textColor,
+                      height: isWide ? 1.38 : 1.56,
+                    ),
+                  );
+                }
+                if (token.word.isAyahEnd) {
+                  return OfflineAyahMedallion(
+                    ayahNumber: token.word.ayahNumber,
+                    diameter: (effectiveFontSize * 1.14).clamp(20.0, 38.0),
+                    isDark: _selectedTheme.isDark,
+                  );
+                }
+                return RichText(
+                  textDirection: TextDirection.rtl,
+                  text: buildOfflineMushafWordSpan(
+                    word: token.word,
+                    fontFamily: 'KFGQPCUthmanicHafs',
+                    fontSize: effectiveFontSize,
+                    overrideTextColor: _selectedTheme.textColor,
+                    ayahsByKey: repo.ayahsByKey,
+                    tajweedEngine: widget.tajweedEngine,
+                    renderConfig: previewConfig,
+                    height: isWide ? 1.45 : 1.65,
+                  ),
+                );
+              }).toList(growable: false),
+            ),
+          );
+        },
+      );
+    } else {
+      ayahWidget = UthmaniAyahWithMedallion(
+        ayahText: widget.ayah.uthmaniText,
+        ayahNumber: widget.ayah.ayahNumber,
+        ayah: widget.ayah,
+        tajweedEngine: widget.tajweedEngine,
+        renderConfig: previewConfig,
+        hasSajda: widget.ayah.hasSajda,
+        fontSize: effectiveFontSize,
+        lineHeight: isWide ? 1.55 : 1.82,
+        textColor: _selectedTheme.textColor,
+        medallionTint: _selectedTheme.accentColor,
+        textAlign: TextAlign.center,
+      );
+    }
 
     final topSection = Column(
       mainAxisSize: MainAxisSize.min,
@@ -243,7 +359,7 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
                               constraints: BoxConstraints(
                                 maxWidth: math.max(120.0, (width ?? 300.0) - innerPadH * 2),
                               ),
-                              child: ayahRichText,
+                              child: ayahWidget,
                             ),
                           ),
                         ),
@@ -257,7 +373,7 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
                     children: [
                       topSection,
                       const SizedBox(height: 14),
-                      ayahRichText,
+                      ayahWidget,
                       const SizedBox(height: 14),
                       bottomSection,
                     ],
@@ -381,7 +497,10 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
                       final t = VerseCardTheme.presets[idx];
                       final selected = t.id == _selectedTheme.id;
                       return InkWell(
-                        onTap: () => setState(() => _selectedTheme = t),
+                        onTap: () {
+                          setState(() => _selectedTheme = t);
+                          _ensureStudioFontsLoaded();
+                        },
                         borderRadius: BorderRadius.circular(14),
                         child: Container(
                           width: 96,
@@ -485,7 +604,10 @@ class _VerseShareStudioSheetState extends State<VerseShareStudioSheet> {
                     FilterChip(
                       label: const Text('ألوان التجويد', style: TextStyle(fontSize: 12)),
                       selected: _useTajweedColors,
-                      onSelected: (v) => setState(() => _useTajweedColors = v),
+                      onSelected: (v) {
+                        setState(() => _useTajweedColors = v);
+                        _ensureStudioFontsLoaded();
+                      },
                     ),
                   ],
                 ),

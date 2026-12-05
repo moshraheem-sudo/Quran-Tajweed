@@ -330,6 +330,8 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
               surah: surah,
               tajweedEngine: widget.repository.tajweedEngine,
               baseRenderConfig: renderConfig,
+              repository: widget.repository,
+              qcfFontManager: widget.qcfFontManager,
               onShareAudio: () async {
                 final err = await widget.audioManager.shareAyahAudio(ayah, surah, reciter);
                 if (err != null && mounted) {

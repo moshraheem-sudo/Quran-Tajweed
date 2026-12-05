@@ -389,25 +389,30 @@ class _RecitersOverviewHeroCard extends StatelessWidget {
               goldColor: p.goldHighlight,
             ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                SkyHeroStatPill(
-                  text: '${TajweedEngine.toArabicDigits(totalReciters)} قارئ',
-                  icon: Icons.record_voice_over_rounded,
-                ),
-                SkyHeroStatPill(
-                  text:
-                      '${TajweedEngine.toArabicDigits(favoritesCount)} مفضلة',
-                  icon: Icons.bookmark_rounded,
-                ),
-                SkyHeroStatPill(
-                  text:
-                      '${TajweedEngine.toArabicDigits(downloadedRecitersCount)} محمّل',
-                  icon: Icons.download_done_rounded,
-                ),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                runAlignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SkyHeroStatPill(
+                    text: '${TajweedEngine.toArabicDigits(totalReciters)} قارئ',
+                    icon: Icons.record_voice_over_rounded,
+                  ),
+                  SkyHeroStatPill(
+                    text:
+                        '${TajweedEngine.toArabicDigits(favoritesCount)} مفضلة',
+                    icon: Icons.bookmark_rounded,
+                  ),
+                  SkyHeroStatPill(
+                    text:
+                        '${TajweedEngine.toArabicDigits(downloadedRecitersCount)} محمّل',
+                    icon: Icons.download_done_rounded,
+                  ),
+                ],
+              ),
             ),
           ],
         ),

@@ -303,15 +303,21 @@ fun DownloadsScreen(
                                         Spacer(modifier = Modifier.height(6.dp))
 
                                         Surface(
-                                            shape = RoundedCornerShape(20.dp),
-                                            color = palette.pearlCardBg.copy(
-                                                alpha = if (palette.isDark) 0.78f else 0.72f,
+                                            shape = RoundedCornerShape(18.dp),
+                                            color = palette.headerBottomFade.copy(
+                                                alpha = if (palette.isDark) 0.62f else 0.58f,
                                             ),
-                                            border = BorderStroke(1.dp, palette.pearlCardBorder.copy(alpha = 0.78f)),
+                                            border = BorderStroke(0.6.dp, palette.frostedButtonBorder.copy(alpha = 0.6f)),
                                             shadowElevation = 0.dp,
+                                            modifier = Modifier
+                                                .widthIn(max = SkySanctuaryTokens.MaxContentWidth)
+                                                .fillMaxWidth()
+                                                .testTag("downloads_header_card"),
                                         ) {
                                             Column(
-                                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 16.dp, vertical = 10.dp),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                             ) {
                                                 Text(
@@ -332,7 +338,7 @@ fun DownloadsScreen(
                                                     color = palette.inkSubtitle,
                                                     textAlign = TextAlign.Center,
                                                 )
-                                                Spacer(modifier = Modifier.height(4.dp))
+                                                Spacer(modifier = Modifier.height(6.dp))
                                                 GoldRosetteOrnamentDivider(
                                                     width = 148.dp,
                                                     goldColor = palette.goldOrnament,
@@ -342,7 +348,12 @@ fun DownloadsScreen(
 
                                         Spacer(modifier = Modifier.height(14.dp))
 
-                                        Box(modifier = Modifier.widthIn(max = 680.dp)) {
+                                        Box(
+                                            modifier = Modifier
+                                                .widthIn(max = SkySanctuaryTokens.MaxContentWidth)
+                                                .fillMaxWidth()
+                                                .testTag("downloads_hub_strip"),
+                                        ) {
                                             DownloadsHubHeaderStrip(
                                                 liveQcfCount = liveQcfCount,
                                                 totalBytes = totalBytes,
@@ -1172,7 +1183,7 @@ fun DownloadsScreen(
                                         )
 
                                         if (isThisReciterFullDownloading) {
-                                            val fullProg = fullAyahQuranProgress!!
+                                            val fullProg = fullAyahQuranProgress
                                             val sName = surahs.firstOrNull { it.number == fullProg.currentSurahNumber }?.name.orEmpty()
                                             Spacer(modifier = Modifier.height(10.dp))
                                             Text(
@@ -1837,7 +1848,7 @@ private fun FeaturedMushafHubCard(
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     HubInlineStatPill(
@@ -1848,7 +1859,7 @@ private fun FeaturedMushafHubCard(
                         textColor = palette.heroPillText,
                         iconTint = palette.heroPillIconTint,
                         elevation = 2.dp,
-                        modifier = Modifier.widthIn(min = 96.dp),
+                        modifier = Modifier.widthIn(min = 84.dp),
                     )
                     HubInlineStatPill(
                         text = "١١٤ سورة",
@@ -1858,7 +1869,7 @@ private fun FeaturedMushafHubCard(
                         textColor = palette.heroPillText,
                         iconTint = palette.heroPillIconTint,
                         elevation = 2.dp,
-                        modifier = Modifier.widthIn(min = 96.dp),
+                        modifier = Modifier.widthIn(min = 84.dp),
                     )
                     HubInlineStatPill(
                         text = statusLabel,
@@ -1868,7 +1879,7 @@ private fun FeaturedMushafHubCard(
                         textColor = palette.heroPillText,
                         iconTint = palette.heroPillIconTint,
                         elevation = 2.dp,
-                        modifier = Modifier.widthIn(min = 96.dp),
+                        modifier = Modifier.widthIn(min = 84.dp),
                     )
                 }
 
@@ -2031,7 +2042,7 @@ private fun AudioRecitersHubCard(
             @OptIn(ExperimentalLayoutApi::class)
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 HubInlineStatPill(
@@ -2042,7 +2053,7 @@ private fun AudioRecitersHubCard(
                     textColor = palette.inkPrimary,
                     iconTint = palette.sapphireDeepAccent,
                     elevation = 0.dp,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
                 HubInlineStatPill(
                     text = reciterSurahsText,
@@ -2052,7 +2063,7 @@ private fun AudioRecitersHubCard(
                     textColor = palette.inkPrimary,
                     iconTint = palette.sapphireDeepAccent,
                     elevation = 0.dp,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
                 HubInlineStatPill(
                     text = storageText,
@@ -2062,7 +2073,7 @@ private fun AudioRecitersHubCard(
                     textColor = palette.inkPrimary,
                     iconTint = palette.sapphireDeepAccent,
                     elevation = 0.dp,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
             }
 

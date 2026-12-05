@@ -356,23 +356,23 @@ private fun RecitersOverviewHeroCard(
             Spacer(modifier = Modifier.height(12.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 SkyHeroStatPill(
                     text = "${TajweedEngine.toArabicDigits(totalReciters)} قارئ",
                     icon = Icons.Filled.RecordVoiceOver,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
                 SkyHeroStatPill(
                     text = "${TajweedEngine.toArabicDigits(favoritesCount)} مفضلة",
                     icon = Icons.Filled.Bookmark,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
                 SkyHeroStatPill(
                     text = "${TajweedEngine.toArabicDigits(downloadedRecitersCount)} محمّل",
                     icon = Icons.Filled.DownloadDone,
-                    modifier = Modifier.widthIn(min = 96.dp),
+                    modifier = Modifier.widthIn(min = 84.dp),
                 )
             }
         }
